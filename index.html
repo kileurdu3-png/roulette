@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roulette du Casino</title>
-<meta name="claude:search" content="Roulette de casino européenne en 3D, à un zéro, pour une soirée entre amis sur la télé. On ajoute les joueurs, chacun pose ses jetons sur le tapis vert, puis on lance la roue en bois et laiton. Gains calculés automatiquement, mise maximale réglable, classement et historique.">
+<title>Roulette des gorgées</title>
+<meta name="claude:search" content="Roulette de casino européenne en 3D, à un zéro, pour une soirée entre amis sur la télé. On ajoute les joueurs, chacun pose ses jetons sur le tapis vert, puis on lance la roue en bois et laiton. On mise des gorgées : qui gagne les donne, qui perd les boit. Récapitulatif à chaque tour.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/yeseva-one@5.3.1/latin-400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans@5.3.1/latin-500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans@5.3.1/latin-800.css">
@@ -51,6 +51,8 @@ button:focus-visible,.pl:focus-visible{outline:2px solid #fff;outline-offset:2px
 .res u{width:16px;height:16px;border-radius:50%;background:var(--c);border:2px dashed #fff;flex:none}
 .res span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .res small{display:block;font-size:14px;line-height:15px;color:#cdbf9f}
+.bilan b{display:block;text-align:right;font-weight:800;font-size:20px;line-height:25px;white-space:nowrap}
+#eau{color:#9fd8ff;font-weight:800;font-size:17px;margin-bottom:8px}
 .plus{color:#8df0a8}.moins{color:#ffa79c}
 #next{height:50px;width:100%;font-size:20px;flex:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -80,7 +82,7 @@ button:focus-visible,.pl:focus-visible{outline:2px solid #fff;outline-offset:2px
 .portrait .hist{margin-right:auto}
 .portrait #full{display:none}
 .portrait #bar{left:6px;right:6px;bottom:6px;height:auto;flex-wrap:wrap;justify-content:center;gap:6px}
-.portrait .val{margin:0 9px}
+.portrait .val{margin:0 18px}
 .portrait .act{flex:1;padding:0 4px}
 .portrait #spin{flex:1 0 100%;height:54px;margin:0}
 .portrait #side{left:8px;right:8px;top:46%;bottom:8px;width:auto}
@@ -94,7 +96,7 @@ button:focus-visible,.pl:focus-visible{outline:2px solid #fff;outline-offset:2px
     <div id="info"><span id="label"></span><button id="chrono" class="y" hidden></button><div class="hist y" id="hist"></div><button id="inv" hidden>Inviter</button><button id="snd">Son</button><button id="full">Plein écran</button></div>
     <div id="bar"></div>
   </div>
-  <div id="side" hidden><div id="num" class="y"></div><div id="desc"></div><div id="results"></div><button id="next" class="y">Nouveau tour</button></div>
+  <div id="side" hidden><div id="num" class="y"></div><div id="desc"></div><div id="results"></div><p id="eau" hidden>Pause : un verre d'eau pour tout le monde</p><button id="next" class="y">Nouveau tour</button></div>
 </div>
 <div id="shiny" class="y" hidden>Croupier shiny<small>1 chance sur 50</small></div>
 <div id="modal" hidden><div id="box"></div></div>
@@ -110,21 +112,23 @@ if(CLIENT)document.body.classList.add('client');
 const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const COLORS=['#2f7bd9','#e0483c','#e59a14','#8b4fd1','#19a974','#e2569c','#14a7b8','#8a6b4a','#6c7a89','#9aa81a','#f26b1d','#3d4bc4'];
-const VALUES=[5,10,25,100,500];
+const VALUES=[1,2,3,5], gg=n=>n+(n>1?' gorgées':' gorgée');
 const col=n=>n===0?'g':RED.has(n)?'r':'n', HEX={r:'#8e0f20',n:'#0d0a09',g:'#06603a'};
 const F='"Yeseva One",Georgia,serif', FS='"Alegreya Sans",sans-serif', STEP=Math.PI*2/37;
 
 /* ---------- partie et jetons ---------- */
-let S={players:[],active:0,value:10,bets:[],last:[],hist:[],nextId:1,sound:!CLIENT,max:1000,round:0};
-if(!CLIENT)try{const s=JSON.parse(localStorage.getItem('roulette1'));if(s&&Array.isArray(s.players))S=Object.assign(S,s)}catch(e){}
-const save=()=>{if(CLIENT)return;push();try{localStorage.setItem('roulette1',JSON.stringify(S))}catch(e){}};
+let S={players:[],active:0,value:1,bets:[],last:[],hist:[],nextId:1,sound:!CLIENT,max:5,bonus:false,round:0};
+if(!CLIENT)try{const s=JSON.parse(localStorage.getItem('roulette2'));if(s&&Array.isArray(s.players))S=Object.assign(S,s)}catch(e){}
+const save=()=>{if(CLIENT)return;push();try{localStorage.setItem('roulette2',JSON.stringify(S))}catch(e){}};
 const player=id=>S.players.find(p=>p.id===id);
 const staked=id=>S.bets.filter(b=>b.pid===id).reduce((a,b)=>a+b.amt,0);
-S.players.forEach(p=>{if(p.bought==null)p.bought=p.chips+staked(p.id)});
-// seule porte d'entrée d'une mise : jamais plus que les jetons du joueur, jamais plus que le maximum de table
-const room=p=>Math.max(0,Math.min(p.chips,S.max?S.max-staked(p.id):Infinity));
-function bet(p,b,amt){amt=Math.floor(amt);if(!(amt>0)||amt>room(p))return false;p.chips-=amt;S.bets.push({pid:p.id,id:b.id,nums:b.nums,pay:b.pay,x:b.x,y:b.y,amt});return true}
+S.players.forEach(p=>{p.chips=p.bought=0});
+// seule porte d'entrée d'une mise : jamais plus que le maximum de gorgées par tour
+const room=p=>Math.max(0,S.max-staked(p.id));
+function bet(p,b,amt){amt=Math.floor(amt);if(!(amt>0)||amt>room(p))return false;S.bets.push({pid:p.id,id:b.id,nums:b.nums,pay:b.pay,x:b.x,y:b.y,amt});return true}
 const net={conns:[],seen:new Set(),vu:{},t0:Date.now(),v:0,last:0,phase:'bet',n:0,D:60,timer:0};
+// ce que rapporte une mise gagnée : la même chose, ou plus si le bonus est activé
+const mult=b=>S.bonus?(b.nums.length>=18?1:b.nums.length>=12?2:b.nums.length>1?3:5):1;
 let spinning=false, forced=null, marker=null;
 
 /* ---------- son ---------- */
@@ -272,7 +276,7 @@ function renderChips(){
   S.bets.forEach(b=>{const k=b.id+'|'+b.pid,v=stacks.get(k);if(v)v.amt+=b.amt;else stacks.set(k,{...b})});
   const total={};stacks.forEach(b=>total[b.id]=(total[b.id]||0)+1);
   stacks.forEach((b,key)=>{const p=player(b.pid);if(!p)return;const i=per[b.id]=(per[b.id]??-1)+1,n=total[b.id];
-    const[px,py]=anchor(b),big=portrait?1.5:1;const g=new THREE.Group(),h=Math.min(4,1+Math.floor(Math.log2(b.amt/5+1)/2));
+    const[px,py]=anchor(b),big=portrait?1.5:1;const g=new THREE.Group(),h=Math.min(5,b.amt);
     for(let j=0;j<h;j++){const m=add(chipG,[sideM(p.color),topM(p.color,b.amt),sideM(p.color)],g,Math.sin(j*2.3+px)*.008,.028+j*.051,Math.cos(j*1.7+py)*.008);m.rotation.y=Math.PI/2+(portrait?Math.PI/2:0)+(j<h-1?j*.7:0)}
     const s=n>1?Math.min(.3,.62/n+.05):0, row=n>4?2:1,per1=Math.ceil(n/row);
     const dx=((i%per1)-(!portrait&&/^(s|dz)/.test(b.id)?0:(per1-1)/2))*s*big,dz=row>1?(Math.floor(i/per1)-.5)*.3*big:0;
@@ -469,7 +473,7 @@ addEventListener('resize',fit);
 /* ---------- toucher le tapis ---------- */
 const ray=new THREE.Raycaster(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),gl=$('#gl');
 function at(e){ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const h=ray.ray.intersectPlane(floor,v3);return h?spotAt(h.x*100+MW/2,h.z*100+MH/2):null}
-let down=false,hlT;const describe=s=>`${s.name}, paie ${s.pay} fois la mise`, say=t=>$('#label').textContent=t;
+let down=false,hlT;const describe=s=>s.name+(mult(s)>1?`, donne ${mult(s)} fois la mise`:''), say=t=>$('#label').textContent=t;
 gl.addEventListener('pointerdown',e=>{if(spinning)return;down=true;clearTimeout(hlT);try{gl.setPointerCapture(e.pointerId)}catch(_){}const s=at(e);highlight(s);if(s)say(describe(s))});
 gl.addEventListener('pointermove',e=>{if(spinning||(!down&&e.pointerType!=='mouse'))return;const s=at(e);highlight(s);if(s)say(describe(s))});
 gl.addEventListener('pointerup',e=>{if(!down)return;down=false;if(spinning)return;const s=at(e);if(s)place(s);hlT=setTimeout(()=>highlight(null),450)});
@@ -478,13 +482,12 @@ function place(s){
   const p=player(S.active);if(!p){CLIENT?askName():openAdd();return}
   if(CLIENT&&!canPlay())return;
   const free=room(p);
-  if(p.chips<=0){say(`${p.name} n’a plus de jetons ${CLIENT?'(demande au croupier d’en racheter)':'(bouton Banque pour en racheter)'}`);tone(180,.15,'sine',.15);return}
-  if(free<=0){say(`${p.name} est à la mise maximum : ${S.max} par tour`);tone(180,.15,'sine',.15);return}
+  if(free<=0){say(`Maximum atteint : ${gg(S.max)} par tour`);tone(180,.15,'sine',.15);return}
   const amt=Math.min(S.value,free);
-  if(CLIENT){if(act2('bet',{id:s.id,amt})){sChip();say(`Mise ${amt} : ${describe(s)}`)}return}
+  if(CLIENT){if(act2('bet',{id:s.id,amt})){sChip();say(`${gg(amt)} : ${describe(s)}`)}return}
   if(!bet(p,s,amt))return;
-  clearMarker();fall={key:s.id+'|'+p.id,t:performance.now()};sChip();save();render();say(`${p.name} mise ${amt} : ${describe(s)}`)}
-const hint=()=>CLIENT?clientHint():!S.players.length?'Ajoute les joueurs pour commencer':S.bets.length?'Faites vos jeux':'Choisis un joueur, un jeton, puis touche le tapis';
+  clearMarker();fall={key:s.id+'|'+p.id,t:performance.now()};sChip();save();render();say(`${p.name} mise ${gg(amt)} : ${describe(s)}`)}
+const hint=()=>CLIENT?clientHint():!S.players.length?'Ajoute les joueurs pour commencer':S.bets.length?'Faites vos jeux':'Choisis un joueur, ses gorgées, puis touche le tapis';
 function placeDolly(){if(marker===null)return;const c=cells['n'+marker];dolly.position.set(wx(c.x+c.w/2),0,wz(c.y+(portrait?c.h*.25:marker?66:c.h*.7)));dolly.scale.setScalar(portrait?1.2:.95)}
 function clearMarker(){if(marker===null)return;marker=null;dolly.visible=false;winM.live=false;Object.values(glows).forEach(m=>{m.material=glowM;m.visible=false})}
 
@@ -493,19 +496,19 @@ function render(){
   const P=$('#players'),sc=P.scrollLeft;P.innerHTML='';
   if(!CLIENT&&player(S.active)?.away){const q=S.players.find(p=>!p.away);if(q)S.active=q.id}
   S.players.filter(p=>!p.away||staked(p.id)||(CLIENT&&p.id===S.active)).forEach(p=>{const d=document.createElement('div');d.className='pl'+(p.id===S.active?' on':'');d.style.setProperty('--c',p.color);d.innerHTML='<u></u><b></b><span class="y"></span><i></i>';
-    const st=staked(p.id);d.children[1].textContent=p.name;d.children[2].textContent=p.chips;d.children[3].textContent=st?'mise '+st:'';
+    const st=staked(p.id);d.children[1].textContent=p.name;d.children[2].textContent=st;d.children[3].textContent=st>1?'gorgées':'gorgée';
     d.onclick=()=>{if(CLIENT)return;S.active=p.id;save();render()};P.appendChild(d)});
   const a=document.createElement('button');a.id='add';a.textContent='+ Joueur';a.onclick=openAdd;if(!CLIENT)P.appendChild(a);P.scrollLeft=sc;if(CLIENT){const m=P.querySelector('.on');if(m)P.prepend(m)}
   renderChips();
   $('#hist').innerHTML=S.hist.slice(0,10).map(n=>`<em class="${col(n)}">${n}</em>`).join('');
   document.querySelectorAll('.val').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.value));if(drawVals.c!==S.active){drawVals.c=S.active;drawVals()}say(hint())}
 const bar=$('#bar');
-VALUES.forEach((v,i)=>{const b=document.createElement('button');b.className='val';b.dataset.v=v;b.setAttribute('aria-label','Jeton de '+v);b.onclick=()=>{S.value=v;sChip();save();render()};bar.appendChild(b)});
+VALUES.forEach((v,i)=>{const b=document.createElement('button');b.className='val';b.dataset.v=v;b.setAttribute('aria-label','Miser '+gg(v));b.onclick=()=>{S.value=v;sChip();save();render()};bar.appendChild(b)});
 const drawVals=()=>document.querySelectorAll('.val').forEach((b,i)=>b.replaceChildren(chipTop(player(S.active)?.color||'#7a6a4a',VALUES[i])));
 function act(t,fn,id){const b=document.createElement('button');b.className='act';b.textContent=t;b.onclick=fn;b.id=id;bar.appendChild(b);return b}
 act('Annuler',()=>{if(CLIENT){if(canPlay())act2('undo');return}undo(S.active);save();render()},'undo');
-act('Remettre',()=>{if(CLIENT){if(canPlay()&&act2('rebet'))sChip();return}let n=0,no=0;S.last.forEach(b=>{const p=player(b.pid);if(p&&!p.cid)bet(p,b,b.amt)?n++:no++});if(n){clearMarker();sChip();save()}render();if(no)say(n?'Certaines mises n’ont pas été remises (jetons ou maximum atteints)':'Impossible : jetons ou mise maximum atteints')},'rebet');
-act('Banque',openBank,'bank');act('Classement',openRank,'rank');
+act('Remettre',()=>{if(CLIENT){if(canPlay()&&act2('rebet'))sChip();return}let n=0,no=0;S.last.forEach(b=>{const p=player(b.pid);if(p&&!p.cid)bet(p,b,b.amt)?n++:no++});if(n){clearMarker();sChip();save()}render();if(no)say(n?'Certaines mises n’ont pas été remises (maximum atteint)':'Impossible : maximum de gorgées atteint')},'rebet');
+act('Réglages',openBank,'bank');
 const sb=act('Rien ne va plus',spin,'spin');sb.className='y';
 $('#snd').onclick=function(){S.sound=!S.sound;this.textContent=S.sound?'Son':'Son coupé';save()};$('#snd').textContent=S.sound?'Son':'Son coupé';
 $('#full').onclick=fullscreen;$('#inv').onclick=openInvite;$('#inv').hidden=!!CLIENT||!WEB;
@@ -513,33 +516,25 @@ function fullscreen(){try{if(document.fullscreenElement)document.exitFullscreen(
 addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&$('#modal').hidden)fullscreen()});
 function modal(h){$('#box').innerHTML=h;$('#modal').hidden=false}
 const close=()=>{$('#modal').hidden=true;if(document.activeElement)document.activeElement.blur();fit()};
-function undo(pid){for(let i=S.bets.length-1;i>=0;i--)if(S.bets[i].pid===pid){player(pid).chips+=S.bets[i].amt;S.bets.splice(i,1);return}}
+function undo(pid){for(let i=S.bets.length-1;i>=0;i--)if(S.bets[i].pid===pid){S.bets.splice(i,1);return}}
 function openAdd(){
   if(spinning)return;
-  modal(`<h2>Nouveau joueur</h2><input id="nm" maxlength="14" placeholder="Prénom" autocomplete="off"><div class="row"><label for="st" style="align-self:center">Jetons de départ</label><input id="st" type="number" inputmode="numeric" value="${S.stack||1000}" min="1"></div><div class="row"><button id="no">Fermer</button><button id="ok" class="on">Ajouter</button></div><div id="added"></div>`);
-  const go=()=>{const nm=$('#nm').value.trim();if(!nm){$('#nm').focus();return}const st=Math.min(1e6,Math.max(1,Math.floor(+$('#st').value)||1000)),used=S.players.map(p=>p.color);
+  modal(`<h2>Nouveau joueur</h2><input id="nm" maxlength="14" placeholder="Prénom" autocomplete="off"><div class="row"><button id="no">Fermer</button><button id="ok" class="on">Ajouter</button></div><div id="added"></div>`);
+  const go=()=>{const nm=$('#nm').value.trim();if(!nm){$('#nm').focus();return}const st=0,used=S.players.map(p=>p.color);
     const p={id:S.nextId++,name:nm,chips:st,bought:st,color:COLORS.find(c=>!used.includes(c))||COLORS[S.players.length%COLORS.length]};
-    S.players.push(p);S.stack=st;if(!player(S.active))S.active=p.id;save();render();$('#added').textContent=`${nm} est à la table avec ${st} jetons.`;$('#nm').value='';$('#nm').focus()};
+    S.players.push(p);S.stack=st;if(!player(S.active))S.active=p.id;save();render();$('#added').textContent=`${nm} est à la table.`;$('#nm').value='';$('#nm').focus()};
   $('#ok').onclick=go;$('#no').onclick=close;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};$('#nm').focus()}
 function sure(b,fn){let ok=false;b.onclick=()=>{if(!ok){ok=true;b.textContent='Toucher encore pour confirmer';b.classList.add('on');return}fn()}}
 function openBank(){
   if(spinning)return;const p=player(S.active);
-  modal(`<h2></h2><p id="st"></p>${p?'<div class="row"><button id="b1">Racheter 500</button><button id="b2">Racheter 1000</button></div><div class="row"><button id="clr">Reprendre ses mises</button><button id="del">Retirer ce joueur</button></div>':''}<p>Mise maximum par joueur et par tour</p><div class="row" id="mx"></div><button id="no">Fermer</button>`);
-  $('#box h2').textContent=p?'Banque de '+p.name:'Banque';
-  if(p){const tot=p.chips+staked(p.id),d=tot-p.bought;$('#st').textContent=`${tot} jetons en tout, ${p.bought} achetés : ${d>=0?'gagne '+d:'perd '+-d}.`;
-    [['#b1',500],['#b2',1000]].forEach(([s,v])=>sure($(s),()=>{p.chips+=v;p.bought+=v;sChip();save();render();openBank()}));
-    const refund=()=>{p.chips+=staked(p.id);S.bets=S.bets.filter(b=>b.pid!==p.id)};
-    $('#clr').onclick=()=>{refund();save();render();close()};
-    sure($('#del'),()=>{refund();S.players=S.players.filter(q=>q!==p);S.last=S.last.filter(b=>b.pid!==p.id);S.active=S.players[0]?.id||0;save();render();close()})}
-  [200,500,1000,2000,0].forEach(v=>{const b=document.createElement('button');b.textContent=v||'Libre';b.className=S.max===v?'on':'';b.onclick=()=>{S.max=v;save();openBank()};$('#mx').appendChild(b)});
-  $('#no').onclick=close}
-const line=(p,t,c='')=>{const d=document.createElement('div');d.className='res';d.style.setProperty('--c',p.color);d.innerHTML='<u></u><span></span><span class="y"></span>';d.children[1].textContent=p.name;d.children[2].textContent=t;if(c)d.children[2].classList.add(c);return d};
-function openRank(){
-  if(spinning)return;modal('<h2>Classement</h2><div id="list"></div><button id="reset">Nouvelle soirée (tout effacer)</button><button id="no">Fermer</button>');
-  const net=p=>p.chips+staked(p.id)-p.bought;
-  [...S.players].sort((a,b)=>net(b)-net(a)).forEach(p=>{const n=net(p);$('#list').appendChild(line(p.away?{...p,name:p.name+' (parti)'}:p,`${p.chips+staked(p.id)}  (${n>0?'+':''}${n})`,n>0?'plus':n<0?'moins':''))});
+  modal(`<h2>Réglages</h2><p>Maximum de gorgées par joueur et par tour</p><div class="row" id="mx"></div><p>Mises difficiles (numéro seul, douzaine…)</p><div class="row" id="bo"></div>${p?'<p id="st"></p><div class="row"><button id="clr">Reprendre ses mises</button><button id="del">Retirer ce joueur</button></div>':''}<button id="reset">Nouvelle soirée (tout effacer)</button><button id="no">Fermer</button>`);
+  const opt=(id,k,l)=>l.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=S[k]===v?'on':'';b.onclick=()=>{S[k]=v;save();render();openBank()};$(id).appendChild(b)});
+  opt('#mx','max',[[1,'1'],[2,'2'],[3,'3'],[5,'5']]);opt('#bo','bonus',[[false,'Donner sa mise'],[true,'Donner plus']]);
+  if(p){$('#st').textContent='Joueur choisi : '+p.name;const vide=()=>{S.bets=S.bets.filter(b=>b.pid!==p.id)};
+    $('#clr').onclick=()=>{vide();save();render();close()};
+    sure($('#del'),()=>{vide();S.players=S.players.filter(q=>q!==p);S.last=S.last.filter(b=>b.pid!==p.id);S.active=S.players[0]?.id||0;save();render();close()})}
   sure($('#reset'),()=>{S.players=[];S.bets=[];S.last=[];S.hist=[];S.active=0;clearMarker();save();render();close()});$('#no').onclick=close}
-
+const line=(p,t,c='')=>{const d=document.createElement('div');d.className='res';d.style.setProperty('--c',p.color);d.innerHTML='<u></u><span></span><span class="y"></span>';d.children[1].textContent=p.name;d.children[2].textContent=t;if(c)d.children[2].classList.add(c);return d};
 /* ---------- lancer ---------- */
 function random37(){const u=new Uint32Array(1),lim=Math.floor(4294967296/37)*37;do crypto.getRandomValues(u);while(u[0]>=lim);return u[0]%37}
 let lock=null;
@@ -569,15 +564,17 @@ function spinStep(t){const o=sp;wake();
   const pk=Math.floor((a-rot)/STEP);if(k>.7&&k<.93&&pk!==o.pk){sTick(.22)}o.pk=pk;
   if(k>=1){cinema(false);sp=null;idle=W1;rollStop();settle(o.n)}}
 function settle(n){
-  const tot={};S.bets.forEach(b=>{const p=player(b.pid);if(!p)return;const t=tot[p.id]=tot[p.id]||{p,mise:0,back:0};t.mise+=b.amt;if(b.nums.includes(n)){const back=b.amt*(b.pay+1);t.back+=back;p.chips+=back}});
+  const tot={};S.bets.forEach(b=>{const p=player(b.pid);if(!p)return;const t=tot[p.id]=tot[p.id]||{p,boit:0,donne:0};if(b.nums.includes(n))t.donne+=b.amt*mult(b);else t.boit+=b.amt});
   S.last=[...S.last.filter(b=>!S.bets.some(q=>q.pid===b.pid)),...S.bets.map(b=>({...b}))];S.bets=[];S.hist.unshift(n);S.hist.length=Math.min(S.hist.length,20);net.phase='result';save();
   winPocket.rotation.y=-ORDER.indexOf(n)*STEP;winPocket.live=true;
-  const list=Object.values(tot).sort((a,b)=>(b.back-b.mise)-(a.back-a.mise)),win=list.some(t=>t.back>t.mise);
+  const list=Object.values(tot).sort((a,b)=>(CLIENT?(b.p.id===S.active)-(a.p.id===S.active):0)||b.donne-a.donne||a.boit-b.boit),win=list.some(t=>t.donne);
   setTimeout(()=>{mode='result';$('#side').hidden=false;const d=$('#num');d.className='y '+col(n);d.textContent=n;
     $('#desc').textContent=n===0?'Zéro':`${RED.has(n)?'Rouge':'Noir'}, ${n%2?'impair':'pair'}, ${n<19?'manque':'passe'}`;
-    $('#results').replaceChildren(...list.map(t=>{const v=t.back-t.mise;const d=line(t.p,(v>0?'+':'')+v,v>0?'plus':v<0?'moins':''),x=document.createElement('small');x.textContent=`misé ${t.mise}, reçu ${t.back}`;d.children[1].append(x);return d}));
+    $('#results').replaceChildren(...list.map(t=>{const d=line(t.p,''),x=d.children[2],moi=CLIENT&&t.p.id===S.active;x.className='bilan';if(moi)d.children[1].textContent='Toi';
+      for(const [v,m,c] of [[t.donne,'donne','plus'],[t.boit,moi?'bois':'boit','moins']])if(v){const e=document.createElement('b');e.className=c;e.textContent=(moi&&m==='donne'?'donnes ':m+' ')+gg(v);x.append(e)}return d}));
+    $('#eau').hidden=S.round%8!==0;
     render();marker=n;placeDolly();dolly.visible=true;glows['n'+n].material=winM;glows['n'+n].visible=true;winM.live=true;
-    if(CLIENT?tot[S.active]&&tot[S.active].back>tot[S.active].mise:win){sWin();rain()}else sLose();if(CLIENT)setTimeout(()=>{net.busy=false;apply()},TEST?300:3500)},TEST?0:1300)}
+    if(CLIENT?tot[S.active]&&tot[S.active].donne:win){sWin();rain()}else sLose();if(CLIENT)setTimeout(()=>{net.busy=false;apply()},TEST?300:3500)},TEST?0:1300)}
 $('#next').onclick=()=>{if(!CLIENT){net.phase='bet';T.left=DUREE;T.on=DUREE>0;save()}closeSide()};
 function closeSide(){$('#side').hidden=true;$('#hud').hidden=false;spinning=false;mode='bet';idle=0;winPocket.live=false;winPocket.material.opacity=0;light(0,5.4);try{lock?.release()}catch(e){}render();say(hint());wake(1500)}
 
@@ -598,7 +595,7 @@ const saveMe=()=>{try{localStorage.setItem('roulette-moi',JSON.stringify(me))}ca
 const script=src=>new Promise((ok,ko)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=ko;document.head.appendChild(x)});
 const alive=()=>net.conns.some(c=>c.connected);
 async function connect(code){
-  if(net.code)return;net.code=code;net.base='roulette-soiree-v1/'+code;
+  if(net.code)return;net.code=code;net.base='roulette-gorgees-v1/'+code;
   try{if(!window.mqtt)await script('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js')}catch(e){net.code=null;setTimeout(()=>connect(code),4000);return}
   RELAIS.forEach(u=>{const c=window.mqtt.connect(u,{clientId:'rl'+rid(14),keepalive:15,reconnectPeriod:2000,connectTimeout:9000,queueQoSZero:false});
     c.on('connect',()=>{c.subscribe(net.base+(CLIENT?'/etat':'/jeu'),{qos:1});if(CLIENT)join();else push(true);status()});
@@ -615,7 +612,7 @@ if(CLIENT)addEventListener('pagehide',()=>{if(net.joined)act2('bye')});
 // côté table
 function push(now){if(CLIENT||!net.code)return;if(!now){if(!net.timer)net.timer=setTimeout(()=>push(true),110);return}
   clearTimeout(net.timer);net.timer=0;net.v=Math.max(Date.now(),net.v+1);const m=new Map();S.bets.forEach(b=>{const k=b.pid+'|'+b.id;m.set(k,(m.get(k)||0)+b.amt)});
-  send('/etat',{v:net.v,at:Date.now(),tl:T.on?Math.round(T.left):-1,tp:T.pause,ph:net.phase,k:S.round,n:net.n,D:net.D,max:S.max,h:S.hist.slice(0,12),p:S.players.map(p=>[p.id,p.name,p.chips,p.bought,p.color,p.cid||'',p.away?1:0]),b:[...m].map(([k,a])=>{const i=k.indexOf('|');return[+k.slice(0,i),k.slice(i+1),a]})},true);status()}
+  send('/etat',{v:net.v,at:Date.now(),tl:T.on?Math.round(T.left):-1,tp:T.pause,ph:net.phase,k:S.round,n:net.n,D:net.D,max:S.max,bo:S.bonus,r:S.round,h:S.hist.slice(0,12),p:S.players.map(p=>[p.id,p.name,p.chips,p.bought,p.color,p.cid||'',p.away?1:0]),b:[...m].map(([k,a])=>{const i=k.indexOf('|');return[+k.slice(0,i),k.slice(i+1),a]})},true);status()}
 function fromGuest(o){
   if(!o||typeof o.m!=='string'||typeof o.c!=='string'||o.c.length>24||net.seen.has(o.m))return;net.seen.add(o.m);if(net.seen.size>4000)net.seen=new Set([...net.seen].slice(-1000));
   let p=S.players.find(p=>p.cid===o.c);if(p){net.vu[p.cid]=Date.now();if(p.away){p.away=false;save();render();say(p.name+' est de retour')}}
@@ -623,10 +620,10 @@ function fromGuest(o){
   if(o.t==='bye'){if(p){p.away=true;save();if(!spinning)render()}return}
   if(o.t==='join'){const name=String(o.name||'').trim().slice(0,14);if(!name||p||S.players.length>=40){push();return}
     p=S.players.find(q=>(!q.cid||q.away)&&q.name.toLowerCase()===name.toLowerCase());
-    if(p){p.cid=o.c;p.away=false}else{const used=S.players.map(p=>p.color),st=S.stack||1000;p={id:S.nextId++,name,cid:o.c,chips:st,bought:st,color:COLORS.find(c=>!used.includes(c))||COLORS[S.players.length%COLORS.length]};S.players.push(p);if(!player(S.active))S.active=p.id}
+    if(p){p.cid=o.c;p.away=false}else{const used=S.players.map(p=>p.color),st=0;p={id:S.nextId++,name,cid:o.c,chips:st,bought:st,color:COLORS.find(c=>!used.includes(c))||COLORS[S.players.length%COLORS.length]};S.players.push(p);if(!player(S.active))S.active=p.id}
     net.vu[o.c]=Date.now();save();render();if(!spinning)say(name+' rejoint la table');status();return}
   if(!p||spinning||o.k!==S.round){push();return}
-  if(o.t==='bet'){const q=VALID.get(o.id);if(!q||!VALUES.includes(o.amt)&&!(o.amt>0&&o.amt<=500))return;if(bet(p,q,Math.min(o.amt,room(p)))){clearMarker();fall={key:q.id+'|'+p.id,t:performance.now()};sChip()}}
+  if(o.t==='bet'){const q=VALID.get(o.id);if(!q||!VALUES.includes(o.amt)&&!(o.amt>0&&o.amt<=5))return;if(bet(p,q,Math.min(o.amt,room(p)))){clearMarker();fall={key:q.id+'|'+p.id,t:performance.now()};sChip()}}
   else if(o.t==='undo')undo(p.id);
   else if(o.t==='rebet')S.last.filter(b=>b.pid===p.id).forEach(b=>bet(p,b,b.amt));
   save();render()}
@@ -634,7 +631,7 @@ async function openInvite(){
   if(!S.code){S.code=rid(6);save()}
   connect(S.code);const url=location.origin+location.pathname+(TEST?location.search:'')+'#t-'+S.code;
   modal(`<h2>Scanne pour jouer</h2><div id="qr"></div><p id="u"></p><div class="row"><button id="cp" class="on">Envoyer le lien</button><button id="no">Fermer</button></div>`);$('#u').textContent=url;
-  $('#no').onclick=close;$('#cp').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Roulette',text:'Rejoins la table de roulette',url});else{await navigator.clipboard.writeText(url);$('#cp').textContent='Lien copié'}}catch(e){}};
+  $('#no').onclick=close;$('#cp').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Roulette des gorgées',text:'Rejoins la table de roulette',url});else{await navigator.clipboard.writeText(url);$('#cp').textContent='Lien copié'}}catch(e){}};
   try{if(!window.qrcode)await script('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');const q=window.qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();
     $('#qr')?.replaceChildren(canvas((n+8)*10,(n+8)*10,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+4)*10,(y+4)*10,10,10)}))}catch(e){}}
 
@@ -656,7 +653,7 @@ setInterval(tick,200);
 
 // côté invité
 const phase=()=>net.pending?.ph, lost=()=>!alive()||Date.now()-net.last>15000;
-const clientHint=()=>!net.pending?'Connexion à la table…':lost()?'Table injoignable, je réessaie…':!player(S.active)?'Touche le tapis pour rejoindre':phase()!=='bet'?'Attends le prochain tour':S.bets.some(b=>b.pid===S.active)?'Mise posée. Le croupier lance la roue':'Choisis un jeton, puis touche le tapis';
+const clientHint=()=>!net.pending?'Connexion à la table…':lost()?'Table injoignable, je réessaie…':!player(S.active)?'Touche le tapis pour rejoindre':phase()!=='bet'?'Attends le prochain tour':S.bets.some(b=>b.pid===S.active)?'Mise posée, la roue part à la fin du temps':'Choisis tes gorgées, puis touche le tapis';
 function canPlay(){if(phase()==='bet'&&T.on&&T.left<=0){say('Trop tard, rien ne va plus');return false}if(phase()==='bet'&&!lost()&&player(S.active))return true;say(clientHint());return false}
 const act2=(t,o={})=>{const quiet=t==='ping'||t==='bye',ok=send('/jeu',{m:rid(12),c:me.cid,t,k:net.round,...o});if(!ok&&!quiet)say('Pas de connexion, réessaie');return ok};
 function join(){if(me.name&&!net.joined)send('/jeu',{m:rid(12),c:me.cid,t:'join',name:me.name})}
@@ -670,7 +667,7 @@ function apply(){
   const o=net.pending;if(!o||net.busy)return;
   S.players=o.p.map(a=>({id:+a[0],name:String(a[1]).slice(0,14),chips:+a[2],bought:+a[3],color:/^#[0-9a-f]{6}$/i.test(a[4])?a[4]:'#888888',cid:a[5],away:!!a[6]}));
   S.bets=o.b.filter(b=>VALID.has(b[1])).map(b=>{const q=VALID.get(b[1]);return{pid:+b[0],id:q.id,nums:q.nums,pay:q.pay,amt:+b[2]}});
-  S.hist=o.h.filter(n=>Number.isInteger(n)&&n>=0&&n<37);S.max=+o.max||0;
+  S.hist=o.h.filter(n=>Number.isInteger(n)&&n>=0&&n<37);S.max=+o.max||5;S.bonus=!!o.bo;S.round=+o.r||0;
   const m=S.players.find(p=>p.cid===me.cid);S.active=m?m.id:0;
   if(m)net.joined=true;else if(net.joined){net.joined=false;me.name='';askName()}
   const fresh=net.round!==undefined&&o.k!==net.round;net.round=o.k;
