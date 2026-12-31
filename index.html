@@ -642,7 +642,7 @@ function tick(){
   const now=performance.now(),dt=now-T.t;T.t=now;
   if(CLIENT){if(T.on&&!T.pause)T.left=Math.max(0,T.left-dt)}
   else if(DUREE){
-    if(spinning){T.on=false;T.left=DUREE;if(!$('#side').hidden&&!T.main){T.res+=dt;if(T.res>RESULTAT){T.res=0;$('#next').click();T.on=true;push(true)}}}
+    if(spinning){T.on=false;T.left=DUREE;}
     else{T.res=0;if(!T.on&&S.bets.length){T.on=true;push()}
       const p=T.main||!$('#modal').hidden;if(p!==T.pause){T.pause=p;push(true)}
       if(T.on&&!p){T.left-=dt;if(T.left<=0){T.left=DUREE;if(S.bets.length)spin();else push(true)}}}}
