@@ -23,7 +23,7 @@ Projet en français. Les deux personnes qui y travaillent ne codent pas : répon
 5. Toujours `git pull` avant de travailler, puis pousser sur `main` ET `gh-pages`, avec le dossier `modeles/`.
 
 ## À savoir
-- Pas de maître de la soirée : le croupier est un robot. 60 secondes pour miser (10 dès que tous ont misé), la roue part, le résultat reste 15 secondes, puis le tour suivant s'ouvre tout seul. Aucun joueur ne peut lancer, couper ou mettre en pause ; les réglages sont ouverts à tous.
+- Pas de maître de la soirée : le croupier est un robot. 20 secondes pour miser (10 dès que tous ont misé), la roue part, le résultat reste 15 secondes, puis le tour suivant s'ouvre tout seul. Aucun joueur ne peut lancer, couper ou mettre en pause ; les réglages sont ouverts à tous.
 - La table (télé) fait autorité ; les téléphones s'y connectent par des relais MQTT publics.
 - Jamais de publication pendant qu'une partie tourne sans prévenir.
 - Page télé : prévue pour 15 à 20 joueurs.

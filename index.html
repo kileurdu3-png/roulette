@@ -747,7 +747,7 @@ async function openInvite(){
 
 // minuteur des mises : la table compte, les téléphones affichent
 // dès que tous les présents ont misé, il ne reste que 10 secondes
-const DUREE=(TEST?+Q.get('chrono')||0:60)*1000, PRESSE=10000, T={left:DUREE,on:false,vite:false,pause:false,main:false,t:performance.now(),sec:-1};
+const DUREE=(TEST?+Q.get('chrono')||0:20)*1000, PRESSE=10000, T={left:DUREE,on:false,vite:false,pause:false,main:false,t:performance.now(),sec:-1};
 $('#chrono').onclick=()=>{if(CLIENT||TV)return;T.main=!T.main;tick();push(true)};
 const tousMises=()=>{const L=S.players.filter(p=>!p.away);return L.length>0&&L.every(p=>staked(p.id))};
 function tick(){

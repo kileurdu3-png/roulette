@@ -15,7 +15,7 @@ const open=async(url,w,h,nom)=>{const c=await b.newContext({viewport:{width:w,he
  r.fulfill({body:fs.readFileSync(f),contentType:{'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff'}[path.extname(f)],headers:{'access-control-allow-origin':'*'}})});
  await p.goto(url);await p.waitForFunction('window.__t',null,{timeout:90000});return p};
 
-const T=await open('http://localhost:8000/tv/?essai&chrono=60&attente=6&relais=ws://localhost:9001,ws://localhost:9002',1920,1080,'table');await T.waitForTimeout(3500);await T.screenshot({path:'t1.png'});
+const T=await open('http://localhost:8000/tv/?essai&chrono=20&attente=6&relais=ws://localhost:9001,ws://localhost:9002',1920,1080,'table');await T.waitForTimeout(3500);await T.screenshot({path:'t1.png'});
 const link='http://'+await T.textContent('#tvu');console.log(link);
 const noms=['Anthony','Marius','Zoé','Paul'],G=[];for(const n of noms){const p=await open(link,412,780,n);await p.fill('#nm',n);await p.click('#ok');await p.waitForFunction('__t.S.active>0',null,{timeout:15000}).catch(async e=>{const q=x=>x.evaluate(()=>JSON.stringify([__t.net.code,__t.net.conns.map(c=>c.connected),__t.net.v,__t.S.players]));console.log('T',await q(T),'P',await q(p),JSON.stringify(errs).slice(0,900));throw e});G.push(p)}
 const wait=(p,f)=>p.waitForFunction(f,null,{timeout:60000});
