@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Roulette sur la télé</title><style>
+@font-face{font-family:"Yeseva One";font-weight:400;src:url(yeseva-one-latin-400-normal.woff) format("woff")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(alegreya-sans-latin-500-normal.woff) format("woff")}
+@font-face{font-family:"Alegreya Sans";font-weight:800;src:url(alegreya-sans-latin-800-normal.woff) format("woff")}
+
+:root{--laiton:#d8b26a;--ivoire:#f6ecd4;--nuit:rgba(14,9,6,.82)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#0b0705;color:#f6ecd4;font:500 16px "Alegreya Sans",sans-serif}
+#gl{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:none}
+#shade{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(rgba(8,5,3,.72),transparent 24%,transparent 76%,rgba(8,5,3,.8)),radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(5,3,2,.6))}
+#ui{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#ui button,#ui .pl{pointer-events:auto}
+button{font:inherit;color:inherit;cursor:pointer;background:rgba(14,9,6,.88);border:1px solid rgba(216,178,106,.55);border-radius:3px}
+button:active{background:#d8b26a;color:#1a1006}
+.y{font-family:"Yeseva One",Georgia,serif}
+#players{position:absolute;left:12px;right:12px;top:8px;height:58px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pl{flex:0 0 150px;display:grid;grid-template-columns:20px 1fr auto;column-gap:8px;align-content:center;padding:0 9px;background:rgba(14,9,6,.88);border:1px solid rgba(216,178,106,.28);border-radius:3px;cursor:pointer}
+.pl u{width:20px;height:20px;border-radius:50%;background:var(--c);border:3px dashed #fff;align-self:center;grid-row:span 2}
+.pl b{font-weight:800;font-size:15px;grid-column:2/4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}
+.pl span{font-size:20px;line-height:24px}
+.pl i{white-space:nowrap;font-style:normal;font-size:15px;font-weight:800;align-self:center;color:#ecd9a8}
+.pl.on{border-color:#d8b26a;background:linear-gradient(#6b4a1c,#3a260d)}
+.pl.on i{color:#fff}
+#add{flex:0 0 92px}
+#info{position:absolute;left:12px;right:12px;top:70px;height:28px;display:flex;gap:10px;align-items:center}
+#label{flex:1;font-size:17px;text-shadow:0 1px 4px #000,0 0 10px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist{display:flex;gap:3px}
+.hist em{font-style:normal;width:26px;height:26px;border-radius:2px;display:grid;place-items:center;font-size:14px}
+.hist em:first-child{outline:2px solid #d8b26a}
+.r{background:#a3182a}.n{background:#15110f}.g{background:#0b7a48}
+#info button{height:28px;padding:0 10px;font-size:14px}
+#bar{position:absolute;left:12px;right:12px;bottom:8px;height:66px;display:flex;align-items:center;gap:7px}
+.val{width:54px;height:54px;border-radius:50%!important;border:0!important;padding:0;background:none!important;transition:transform .12s}
+.val canvas{width:54px;height:54px;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.6))}
+.val.on{transform:translateY(-7px) scale(1.08)}
+.val.on canvas{filter:drop-shadow(0 0 7px #ffd98a) drop-shadow(0 6px 5px rgba(0,0,0,.7))}
+.act{height:44px;padding:0 13px;font-size:16px}
+#spin{margin-left:auto;height:58px;padding:0 24px;font-size:22px;color:#241505;border-color:#fff0c4;background:linear-gradient(#f3d692,#c4964a 55%,#a87a31);box-shadow:0 5px 16px rgba(0,0,0,.55),inset 0 1px 0 #fff6da}
+#side{position:absolute;right:22px;top:18px;bottom:16px;width:345px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 18px;background:#150d08;border:1px solid rgba(216,178,106,.55);border-radius:3px;pointer-events:auto;animation:entre .4s ease-out}
+@keyframes entre{from{transform:translateX(60px);opacity:0}}
+#num.r{background:#b3142a}#num.g{background:#0b8a50}#num.n{background:#000}#num{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;font-size:76px;line-height:1;border:4px solid #d8b26a;box-shadow:0 0 0 5px #1a1009,0 0 0 6px #d8b26a;margin:6px 0 12px;flex:none}
+#desc{font-size:19px;font-weight:800}
+#results{width:100%;flex:1;overflow-y:auto;margin:8px 0}
+.res{display:flex;align-items:center;gap:10px;padding:5px 4px;border-bottom:1px solid rgba(216,178,106,.2);font-size:21px;text-align:left}
+.res u{width:16px;height:16px;border-radius:50%;background:var(--c);border:2px dashed #fff;flex:none}
+.res span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res small{display:block;font-size:14px;line-height:15px;color:#cdbf9f}
+.bilan b{display:block;text-align:right;font-weight:800;font-size:20px;line-height:25px;white-space:nowrap}
+#eau{color:#9fd8ff;font-weight:800;font-size:17px;margin-bottom:8px}
+.plus{color:#8df0a8}.moins{color:#ffa79c}
+#next{height:50px;width:100%;font-size:20px;flex:none}
+#fx{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
+#shiny{position:fixed;left:0;right:0;bottom:5vh;text-align:center;font-size:8vw;line-height:1;color:#ffe08a;text-shadow:0 0 24px #ffb700,0 3px 0 #7a4a00;pointer-events:none;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+#shiny small{display:block;font-size:.3em;color:#fff;margin-top:.4em}
+@keyframes pop{from{transform:scale(0)}}
+#modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(5,3,2,.72);z-index:20;display:flex;justify-content:center;align-items:flex-start;padding:10px;overflow:auto}
+#box{background:#1c120b;border:1px solid #d8b26a;border-radius:4px;padding:16px;width:440px;display:flex;flex-direction:column;gap:9px;font-size:17px}
+#box h2{font:400 23px "Yeseva One",Georgia,serif}
+#box input{font:800 18px "Alegreya Sans",sans-serif;padding:9px;background:#0c0704;color:#fff;border:1px solid rgba(216,178,106,.6);border-radius:3px;width:100%;user-select:text;-webkit-user-select:text}
+#box button{min-height:42px;padding:6px 12px}
+#box button.on{background:#d8b26a;color:#1a1006;font-weight:800}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#qr canvas{display:block;width:300px;margin:auto;border-radius:4px}
+#u{word-break:break-all;font-size:14px;text-align:center;user-select:text;-webkit-user-select:text}
+#info #chrono{font-size:24px;line-height:1;height:34px;min-width:74px;padding:0 10px;background:#150d08;border-color:#d8b26a}
+#info #chrono.vite{background:#b3142a;border-color:#fff;color:#fff}
+.client #chrono{pointer-events:none!important}
+.portrait .hist em:nth-child(n+7){display:none}
+#info #inv{background:#d8b26a;color:#1a1006;font-weight:800}
+.client #spin,.client #bank{display:none}
+.client.chef #spin,.client.chef #bank{display:block}
+.client.chef #chrono{pointer-events:auto!important}
+.vol{display:flex;align-items:center;gap:12px}.vol input{flex:1;padding:0!important;accent-color:#d8b26a;height:34px}
+/*TV*/
+.tv #gl,.tv #shade,.tv #fx{right:auto;width:74%}
+.tv #players,.tv #bar,.tv #full,.tv #snd,.tv #inv{display:none!important}
+.tv #info{top:14px;height:56px}.tv #label{font-size:25px}.tv .hist em{width:36px;height:36px;font-size:20px;line-height:36px;text-align:center;margin-left:4px}.tv .hist em:nth-child(n+8){display:none}
+.tv #info #chrono{font-size:42px;height:54px;min-width:124px;margin-right:10px}
+.tv #shiny{right:26%}
+#tv{position:fixed;top:0;right:0;bottom:0;width:26%;background:#150d08;border-left:2px solid #d8b26a;text-align:center;overflow:hidden}
+#tvt{font-size:2vw;margin:1.6vh 0 1vh}#tvq canvas{height:32vh;width:32vh;display:block;margin:0 auto;border-radius:6px}
+#tvu{font-size:.8vw;margin-top:.8vh;color:#cdbf9f}
+#tvb{position:absolute;left:0;right:0;top:46vh;bottom:0;border-top:1px solid rgba(216,178,106,.4)}
+#tvl{padding:1.4vh 1.1vw;font-size:1.5vw}
+.tvp{height:5.6vh;line-height:5.6vh;text-align:left;position:relative;padding:0 8vw 0 2.6vw;border-bottom:1px solid rgba(216,178,106,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvp u{position:absolute;left:.2vw;top:1.5vh;width:2.6vh;height:2.6vh;border-radius:50%}
+.tvp b{font-weight:800}.tvp i{position:absolute;right:.3vw;top:0;font-style:normal;font-size:1.25vw;color:#a79a7e}.tvp.pret i{color:#ffe08a;font-weight:800}
+#tvl.deux{font-size:1.2vw}#tvl.deux .tvp{height:3vh;line-height:3vh}#tvl.deux .tvp u{top:.6vh;width:1.8vh;height:1.8vh}#tvl.deux .tvp i{font-size:1.05vw}
+#tvl.mini{font-size:.9vw}#tvl.mini .tvp{height:2.4vh;line-height:2.4vh;width:48%;float:left;margin-right:2%;padding:0 0 0 1.4vw}#tvl.mini .tvp u{top:.5vh;width:1.3vh;height:1.3vh}#tvl.mini .tvp i{font-size:.8vw}
+.tv #side{position:absolute;left:0;right:0;top:0;bottom:0;width:auto;border:0;background:#150d08;padding:1vh 1vw;display:block;animation:none}
+.tv #num{position:absolute;left:1.2vw;top:1.6vh;width:9vh;height:9vh;font-size:5.4vh;line-height:8.2vh;margin:0;display:block;border-width:3px;box-shadow:none}
+.tv #desc{margin:4vh 0 3.6vh 7vw;font-size:1.35vw;text-align:left}
+.tv #results{margin:0;position:absolute;left:1vw;right:1vw;top:12.4vh;bottom:9vh;width:auto;overflow:hidden}
+.tv .res{padding:.7vh 0;font-size:1.65vw}.tv .res u{margin-right:.6vw}.tv .bilan b{font-size:1.5vw;line-height:3.2vh}
+.tv #eau{position:absolute;left:0;right:0;bottom:7.6vh;font-size:1.1vw;margin:0}
+.tv #next{position:absolute;left:1vw;width:24vw;bottom:1.2vh;height:6vh;font-size:1.5vw;pointer-events:auto}
+
+#rot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:15;background:#1c120b;display:none;place-items:center;text-align:center;padding:30px;font-size:23px;line-height:1.5}
+.portrait #players{left:6px;right:6px;top:6px;height:52px}
+.portrait .pl{flex-basis:140px}
+.portrait #info{top:62px;left:6px;right:6px;height:58px;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.portrait #label{order:3;flex:1 0 100%;text-align:center;font-size:16px}
+.portrait .hist{margin-right:auto}
+.portrait #full{display:none}
+.portrait #bar{left:6px;right:6px;bottom:6px;height:auto;flex-wrap:wrap;justify-content:center;gap:6px}
+.portrait .val{margin:0 18px}
+.portrait .act{flex:1;padding:0 4px}
+.portrait #spin{flex:1 0 100%;height:54px;margin:0}
+.portrait #side{left:8px;right:8px;top:46%;bottom:8px;width:auto}
+.portrait #num{width:96px;height:96px;font-size:58px}
+@media (prefers-reduced-motion:reduce){#side{animation:none}}
+</style></head><body>
+<canvas id="gl"></canvas><div id="shade"></div><canvas id="fx"></canvas>
+<div id="ui">
+  <div id="hud">
+    <div id="players"></div>
+    <div id="info"><span id="label"></span><button id="chrono" class="y" hidden></button><div class="hist y" id="hist"></div><button id="inv" hidden>Inviter</button><button id="snd">Son</button><button id="full">Plein écran</button></div>
+    <div id="bar"></div>
+  </div>
+  <div id="side" hidden><div id="num" class="y"></div><div id="desc"></div><div id="results"></div><p id="eau" hidden>Pause : un verre d'eau pour tout le monde</p><button id="next" class="y">Nouveau tour</button></div>
+</div>
+<div id="shiny" class="y" hidden>Croupier shiny<small>1 chance sur 50</small></div>
+<div id="modal" hidden><div id="box"></div></div>
+<div id="rot">Tourne ton téléphone à l'horizontale<br>pour ouvrir la table.</div>
+<div id="attente" style="position:fixed;left:0;bottom:0;padding:20px;font-size:20px">Chargement de la table…</div>
+<script>window.onerror=function(m,u,l){var a=document.getElementById('attente');if(a)a.textContent='Cette télé ne peut pas afficher le jeu ('+m+')'}</script>
+<script src="app.js?1798752921537"></script><script>if(window.ROULETTE_PRET){var a=document.getElementById('attente');a.parentNode.removeChild(a)}</script></body></html>
