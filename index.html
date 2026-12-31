@@ -467,7 +467,7 @@ function rain(){const g=fxc.getContext('2d'),w=fxc.width=innerWidth,h=fxc.height
 
 /* ---------- jeu à plusieurs téléphones ---------- */
 // La table décide de tout (tirage, jetons, limites) ; les invités envoient des demandes. Plusieurs relais en parallèle : un seul suffit.
-const RELAIS=TEST&&Q.get('relais')?Q.get('relais').split(','):['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const RELAIS=TEST&&Q.get('relais')?Q.get('relais').split(','):['wss://mqtt.eclipseprojects.io:443/mqtt','wss://public:public@public.cloud.shiftr.io:443','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const rid=(n=10)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
 let me={cid:rid(16),name:''};
 if(CLIENT)try{me=JSON.parse(localStorage.getItem('roulette-moi'))||me}catch(e){}
