@@ -87,8 +87,11 @@ button:active{background:#d8b26a;color:#1a1006}
 .tvp{height:5.6vh;line-height:5.6vh;text-align:left;position:relative;padding:0 8vw 0 2.6vw;border-bottom:1px solid rgba(216,178,106,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvp u{position:absolute;left:.2vw;top:1.5vh;width:2.6vh;height:2.6vh;border-radius:50%}
 .tvp b{font-weight:800}.tvp i{position:absolute;right:.3vw;top:0;font-style:normal;font-size:1.25vw;color:#a79a7e}.tvp.pret i{color:#ffe08a;font-weight:800}
-#tvl.deux{font-size:1.2vw}#tvl.deux .tvp{height:3vh;line-height:3vh}#tvl.deux .tvp u{top:.6vh;width:1.8vh;height:1.8vh}#tvl.deux .tvp i{font-size:1.05vw}
-#tvl.mini{font-size:.9vw}#tvl.mini .tvp{height:2.4vh;line-height:2.4vh;width:48%;float:left;margin-right:2%;padding:0 0 0 1.4vw}#tvl.mini .tvp u{top:.5vh;width:1.3vh;height:1.3vh}#tvl.mini .tvp i{font-size:.8vw}
+#tvl.deux .tvp{float:left;width:48%;margin-right:2%;padding:0 2.6vw 0 1.3vw}#tvl.deux .tvp u{width:1.6vh;height:1.6vh;top:50%;margin-top:-.8vh}#tvl.deux .tvp i{font-size:1.05vw;right:0}
+.tv.tvres #tvb{top:0;border-top:0}
+.tv .foule .res{float:left;width:100%;padding:0;gap:0}.tv .foule.deux .res{width:48%;margin-right:2%;display:block}
+.tv .foule .res .bilan{display:flex;flex:none;gap:.8vw}.tv .foule .res .bilan b{line-height:inherit;font-size:1.35vw}
+.tv .foule.deux .res span:nth-child(2){display:block}.tv .foule.deux .res u{display:none}
 .tv #side{position:absolute;left:0;right:0;top:0;bottom:0;width:auto;border:0;background:#150d08;padding:1vh 1vw;display:block;animation:none}
 .tv #num{position:absolute;left:1.2vw;top:1.6vh;width:9vh;height:9vh;font-size:5.4vh;line-height:8.2vh;margin:0;display:block;border-width:3px;box-shadow:none}
 .tv #desc{margin:4vh 0 3.6vh 7vw;font-size:1.35vw;text-align:left}
@@ -126,4 +129,4 @@ button:active{background:#d8b26a;color:#1a1006}
 <div id="rot">Tourne ton téléphone à l'horizontale<br>pour ouvrir la table.</div>
 <div id="attente" style="position:fixed;left:0;bottom:0;padding:20px;font-size:20px">Chargement de la table…</div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('attente');if(a)a.textContent='Cette télé ne peut pas afficher le jeu ('+m+')'}</script>
-<script src="app.js?1798752921537"></script><script>if(window.ROULETTE_PRET){var a=document.getElementById('attente');a.parentNode.removeChild(a)}</script></body></html>
+<script src="app.js?1798754181984"></script><script>if(window.ROULETTE_PRET){var a=document.getElementById('attente');a.parentNode.removeChild(a)}</script></body></html>
