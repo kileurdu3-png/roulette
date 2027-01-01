@@ -14,7 +14,7 @@ Projet en français. Les deux personnes qui y travaillent ne codent pas : répon
 - `source/gorgees.js`, `chrono.js`, `tele.js`, `recap.js`, `endurance.js` : tests Playwright (`recap.js` : robot, 15 secondes de résultat, bouton Gorgées ; `endurance.js` : une vingtaine de tours d'affilée ; `mises.js` : photos de la liste des mises sur la télé, de 3 à 20 joueurs).
 - `source/banc.js`, `anim.js` : temps de dessin de la page télé sur une carte graphique très lente (après `node tv.js`, avec `CHROME=<navigateur>`).
 - `modeles/` : fichiers GÉNÉRÉS par Blender depuis `source/modeles/`. S'ils ne se chargent pas, le jeu garde l'ancien croupier et l'ancienne roue.
-  - `croupier.py` : le croupier (sans rien), la croupière (`-- elle`), et leur version légère pour la télé (`-- tv`, `-- elle tv`).
+  - `croupier.py` : le croupier (sans rien), la croupière (`-- elle` : diva de casino, formes dans `croupiere.py`, robe, paillettes et bijoux dans `diva.py`), et leur version légère pour la télé (`-- tv`, `-- elle tv`).
   - `roue.py`, entouré de `roue_images.py avant` et `roue_images.py apres` : la roue, la bille, l'or et la lumière du tapis, déjà peinte dans les images.
   - `jeton.py` et `symboles.py` : images de `source/symboles/`, collées dans la page par `build.py`.
 - `source/modeles/mises.py` : les petits plans du tapis du rappel des multiplicateurs (Python seul). `source/resultat.js` : photos du résultat expliqué, de 3 à 20 joueurs.

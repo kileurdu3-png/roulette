@@ -1,8 +1,9 @@
-# La croupière : mêmes outils que le croupier, autres formes. Chargé par croupier.py :
+# La diva de casino : mêmes outils que le croupier, autres formes (robe rouge à paillettes, gants noirs, bijoux dorés, grande coiffure). Chargé par croupier.py :
 #   blender -b --factory-startup -P modeles/croupier.py -- elle     -> ../modeles/croupiere.bin
 TETE,HS=V(0,4.93,.08),.96
 A0=V(.98,3.06,-.02);B0=A0+1.75*D1;C0=B0+1.75*D2
 OEIL=V(.285,.06,.655);RO=.197;KM=.9;RS=.212
+def pli_bouche(x):return .05*x*np.abs(x)+.058*x**2                 # coin gauche relevé : sourire en coin
 def visage(q):
     m=miroir(q)
     d=ell(q,(0,.27,-.1),(.72,.73,.82))
@@ -19,7 +20,7 @@ def visage(q):
     d=u(d,ell(q,(0,-.145,.925),(.075,.068,.075)),.05);d=u(d,ell(m,(.072,-.175,.868),(.045,.042,.06)),.05)
     d=moins(d,ell(m,(.038,-.222,.89),(.022,.02,.035)),.025)
     d=u(d,ell(q,(0,-.44,.62),(.28,.19,.24)),.16)
-    k=q.copy();xb=np.clip(q[...,0]/.25,-1.3,1.3);k[...,1]-=.03*xb*np.abs(xb)+.062*xb**2
+    k=q.copy();xb=np.clip(q[...,0]/.25,-1.3,1.3);k[...,1]-=pli_bouche(xb)
     d=u(d,chaine(k,[(-.19,-.462,.765),(-.07,-.418,.862),(0,-.432,.868),(.07,-.418,.862),(.19,-.462,.765)],[.02,.046,.038,.046,.02]),.03)
     d=u(d,chaine(k,[(-.165,-.515,.78),(0,-.556,.872),(.165,-.515,.78)],[.024,.066,.024]),.03)
     d=moins(d,chaine(k,[(-.235,-.474,.765),(-.09,-.482,.892),(0,-.49,.902),(.09,-.482,.892),(.235,-.474,.765)],[.016,.01,.01,.01,.018]),.022)
@@ -34,37 +35,39 @@ def bras(Q,g=0):
     return d,t
 def torse(Q):
     d=ell(Q,(0,2.62,-.05),(.8,.92,.5));d=u(d,cap(Q,(0,3.08,-.05),(.9,3.07,-.05),.33,.28),.35)
-    d=u(d,ell(Q,(.33,2.45,.3),(.4,.41,.36)),.24);d=u(d,ell(Q,(0,2.47,.3),(.3,.3,.25)),.22)        # buste, tissu tendu entre les deux
+    d=u(d,ell(Q,(.3,2.46,.28),(.43,.42,.31)),.32);d=u(d,ell(Q,(0,2.46,.3),(.42,.38,.33)),.3)        # buste d'un seul tenant, tissu tendu
     d=u(d,ell(Q,(.58,2.3,-.12),(.28,.7,.34)),.3)
     d=u(d,cap(Q,(.17,3.72,-.12),(.8,3.3,-.1),.17,.2),.28)
     d=u(d,ell(Q,(0,1.5,-.03),(.58,.72,.42)),.32);d=u(d,ell(Q,(0,.02,-.06),(1.08,.98,.74)),.5)     # taille, hanches
     return moins(d,cap(Q,(0,3.1,-.62),(0,1.3,-.55),.05),.22)
 plis0=plis
-def plis(P,Q,t,mb):return plis0(P,Q,t,mb)*(.22+.4*mb)
+def plis(P,Q,t,mb):return plis0(P,Q,t,mb)*(.16+.3*mb)
+AXE=.92                                                                                            # fin de la manche, le long du bras
+def manche(Q,b):
+    """épaule bouffante, puis manche serrée au-dessus du coude"""
+    r=Q-A0;w=r@D1;ang=np.arctan2(Q[...,2]-A0[2],r[...,1]*D1[0]-r[...,0]*D1[1])
+    e=ell(Q,A0+.3*D1+V(.03,.2,0),(.5,.44,.46))+.026*np.abs(np.sin(ang*5+.6*bruit(Q,1.4)))*st(w,-.2,.25)
+    return np.maximum(u(b-.03,e,.12),w-AXE)
 def chemise(P,lisse=False):
-    Q=miroir(P);b,t=bras(Q);c=torse(Q);mb=st(c-b,-.12,.2);d=u(c,b,.18)
+    """la robe, sans ses paillettes"""
+    Q=miroir(P);b,t=bras(Q);c=torse(Q);mb=st(c-b,-.12,.2);d=u(c,manche(Q,b),.16)
     if not lisse:d=d-plis(P,Q,t,mb)
-    d=np.maximum(d,(Q-C0)@D2+.1);d=np.maximum(d,-.9-P[...,1])
-    return moins(d,cap(P,(0,3.95,.0),(0,4.6,.02),.28,.36),.05)
-def encol(P):return 2.02+2.1*np.abs(P[...,0])                                                     # bord de l'échancrure du gilet
-def gilet(P):
-    Q=miroir(P);b,t=bras(Q);y,z=P[...,1],P[...,2];v=(y-encol(P))*.43;dev=st(z,-.05,.1)
-    d=torse(Q)-.062-.03*np.exp(-((v+.055)/.05)**4)*dev                                            # col châle
-    d=d+.016*np.exp(-((P[...,0]-.07)/.014)**2)*(y<2.05)*dev                                       # fermeture
-    d=d+.012*np.exp(-((Q[...,0]-.46-.1*np.cos(y*1.6))/.016)**2)*(y<2.3)                           # coutures de la taille
-    d=np.maximum(d,np.minimum(v,z+.08));d=np.maximum(d,y-3.62);d=np.maximum(d,.05-b)
-    return np.maximum(d,-.85-y)
+    d=np.maximum(d,-.9-P[...,1]);return moins(d,cap(P,(0,3.95,.0),(0,4.6,.02),.28,.36),.05)
+def gant(Q):
+    """long gant noir, de la manche au poignet"""
+    b,t=bras(Q);d=b-plis0(Q,Q,t,1)*.22;return np.maximum(np.maximum(d,AXE-.14-(Q-A0)@D1),(Q-C0)@D2+.1)
+def ourlet(Q):
+    w=(Q-A0)@D1;b,t=bras(Q);return np.maximum(np.abs(b-.045)-.03,np.abs(w-AXE)-.06)
+def ceinture(P):
+    Q=miroir(P);y=P[...,1]-1.5+.16*np.exp(-(P[...,0]/.3)**2)*(P[...,2]>0);return np.maximum(torse(Q)-.05,np.abs(y)-.1-.05*np.exp(-(P[...,0]/.16)**2)*(P[...,2]>0))
 def manchette(Q):
-    a,b=C0-.3*D2,C0-.02*D2;d=cap(Q,a,b,.195,.207);w=(Q-C0)@D2
-    d=np.maximum(np.maximum(d,w-.0),-w-.3);return moins(d,cap(Q,C0-.1*D2,C0+.4*D2,.16,.17),.02)
-col0=col
-def col(P):return col0((P-V(0,3.7,-.03))/V(.72,.5,.6)+V(0,3.84,-.02))*.5          # col bas : sous le menton, sinon il fait barbe
-noeud0=noeud
-def noeud(P):return noeud0((P-V(0,3.47,.53))/.74+V(0,3.55,.93))*.74
+    """large bracelet doré, par-dessus le gant"""
+    a,b=C0-.42*D2,C0-.06*D2;d=cap(Q,a,b,.222,.215);w=(Q-C0)@D2
+    return moins(np.maximum(np.maximum(d,w+.06),-w-.42)+.014*np.exp(-((np.abs(w+.24)-.1)/.02)**2),cap(Q,C0-.6*D2,C0+.4*D2,.17,.17),.02)
 def main(Q):return main_loc((Q-C0-.02*D2)@HM.T/KM)*KM
-SOURCIL=([(.1,.3,.845),(.24,.375,.83),(.4,.385,.745),(.54,.3,.61)],[.028,.036,.028,.01])
+SOURCIL=([(.1,.35,.845),(.24,.415,.83),(.4,.425,.745),(.545,.315,.61)],[.026,.036,.027,.01])
 
-# --- cheveux longs, raie sur le côté, grandes ondulations
+# --- grande coiffure : volume sur le dessus, mèches ramenées derrière les oreilles, cascade de boucles dans le dos
 def libre(q,r):
     """écarte une mèche du corps"""
     p=(q*HS+TETE).astype(F)
@@ -78,36 +81,51 @@ def souple(pts,rs,n):
     for t in np.linspace(0,len(pts)-1-1e-4,n):
         i=int(t);f=t-i;a,b,c,d=p[i:i+4];P.append(.5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f**3));R.append(r[i]*(1-f)+r[i+1]*f)
     return P,R
+CC,CR_=V(0,.42,-.2),V(.84,.86,.9)                                                                  # le volume, plus haut et plus large que le crâne
 def meches():
-    L=[];c=V(0,.27,-.1);deg=np.radians
-    for couche,(n,gr,fin) in enumerate([(30,.1,0),(26,.05,.28)]):
+    L=[];deg=np.radians
+    for couche,(n,gr,fin) in enumerate([(34,.08,0),(28,.0,.3),(20,.17,.55)]):
         for i in range(n):
-            a=40+280*(i+.5*couche)/(n-1+couche);av=np.cos(deg(a));sg=1 if a<180 else -1;b=a if a<180 else 360-a
-            bas=66+.3*(b-40) if b<100 else 138+(b-100)*.52                                        # devant ou derrière l'épaule, jamais dessus
-            pts=[V(.1+.05*sg,1.0,-.08+.5*av)];rs=[.05]
-            for ph,g in((38,.05),(64,gr),(92,gr)):
-                h=deg(max(b,min(66,40+(ph-38)*.75))+(bas-b)*max(0,(ph-64)/90.))*sg;R=V(.735,.735,.84)+g;pts.append(c+R*V(np.sin(deg(ph))*np.sin(h),np.cos(deg(ph)),np.sin(deg(ph))*np.cos(h)));rs.append(.1)
-            lo=(-1.78 if b<100 else -2.15)+fin;k=(i//3)*1.15+couche;h=deg(bas)
-            for j,y in enumerate(np.linspace(-.28,lo,7)):
-                w=.085*min(1,(j+1)/3);x=np.sin(h)*(.84+.1*st(-y,.7,1.5))+gr-.05;z=np.cos(h)*(.84+.3*st(-y,.8,1.6))-.12
-                o=np.sin(y*3.7+k);pts.append(V((x+w*o*np.sin(h))*sg,y,z+w*o*np.cos(h)+.05*np.cos(y*3.7+k)));rs.append([.115,.12,.12,.115,.1,.075,.02][j])
-            pts=pts[:4]+[libre(p,.07) for p in pts[4:]];L.append(souple(pts,rs,15))
-    for j in range(5):                                                                            # grande mèche qui balaie le front
-        e=j*.085;L.append(souple([V(.14,1.0+.02*j,.5-e),V(-.1,1.03,.68-e),V(-.4,.86+.06*j,.7-.8*e),V(-.66,.52+.06*j,.52-e*.7),V(-.79,.1,.36-e*.5),V(-.82,-.3,.28-e*.4)],[.05,.09,.1,.1,.09,.03],11))
-    for j in range(4):
-        e=j*.09;L.append(souple([V(.16,1.0,.46-e),V(.42,.93+.03*j,.58-e),V(.66,.6+.05*j,.5-e),V(.79,.15,.36-e*.6),V(.82,-.3,.28-e*.5)],[.05,.085,.1,.095,.03],9))
+            a=62+236*(i+.5*(couche%2))/(n-1+couche%2);sg=1 if a<180 else -1;b=a if a<180 else 360-a
+            bas=122+(b-62)*.49                                                                     # tout passe derrière l'oreille
+            pts=[V(.1+.06*sg,1.27,.1+.45*np.cos(deg(a)))];rs=[.06]
+            for ph in(40,66,92):
+                h=deg(b+(bas-b)*st(np.array(ph*1.),40,88)+7*np.sin(ph*.075+(i//2)*1.35))*sg;R=CR_+gr+.045*np.sin(ph*.09+(i//2)*2.1);pts.append(CC+R*V(np.sin(deg(ph))*np.sin(h),np.cos(deg(ph)),np.sin(deg(ph))*np.cos(h)));rs.append(.115)
+            k=(i//2)*1.35+couche*1.9;h=deg(bas)
+            for j,y in enumerate(np.linspace(-.05,-1.72+fin,8)):
+                w=.13*min(1,(j+1)/3);l=.98+.17*np.sin(min(1,j/5)*np.pi)+gr;o=np.sin(y*5.2+k);o2=np.cos(y*5.2+k)
+                pts.append(V((np.sin(h)*l+w*o)*sg,y,np.cos(h)*l*.86-.2-w*abs(o2)));rs.append([.125,.135,.14,.14,.135,.12,.095,.03][j])
+            pts=pts[:5]+[libre(p,.08) for p in pts[5:]];L.append(souple(pts,rs,19))
+    for couche,(n,g) in enumerate([(24,0),(21,.05),(17,.1)]):                                             # le devant : raie à gauche, grande vague qui monte du front et retombe sur les côtés, par paquets
+        for i in range(n):
+            a=-84+168*(i+.5*couche)/(n-1+couche);s_,c=np.sin(deg(a)),np.cos(deg(a));y0=.66-.4*(a/84)**2;sg=1 if a>32 else -1;q=(i+couche)//3;v=.06*np.sin(q*2.4+couche);r_=(.08+.045*rng.random() if couche<2 else .05)
+            lg_=(.34 if sg>0 else .5)*c*(.12+.88*st(np.abs(a-32.),0,34));o=.07*np.sin(q*1.7)
+            L.append(souple([V(.69*s_,y0-.02,.62*c-.03),V(.8*s_+.1*sg*c,y0+.15,.78*c+g+o*.5),V(.86*s_+lg_*.62*sg,y0+.47-.1*s_*s_+g+v,.72*c+g+o),V(.84*s_+lg_*1.1*sg,1.36-.34*s_*s_-.16*lg_+g+v,.3*c),V(np.clip(.8*s_+lg_*1.5*sg,-.93,.93),1.02-.25*s_*s_+g-v,-.22),V(sg*(.9-.25*c),.56,-.6),V(sg*.62,.2,-.9)],[.045,r_,r_+.02,r_+.03,r_+.02,r_,.05],17))
     return L
+def front(q):
+    """hauteur de la naissance des cheveux, tout autour de la tête"""
+    a=np.abs(np.degrees(np.arctan2(q[...,0],q[...,2]+.12)));return np.where(a<84,.66-.4*(a/84)**2,.26-.95*st(a,88.,112.))
 def calotte(q):
-    h=q[...,1]-np.where(q[...,2]>.2,-.1+.72*st(q[...,2],.2,.58),-.45);return np.maximum(ell(q,(0,.27,-.1),(.735,.735,.84))-.07,-h)
-BORNES_CHEVEUX=((-1.35,2.55,-1.45),(1.35,6.15,1.45))
+    return np.maximum(u(ell(q,(0,.27,-.1),(.735,.735,.84))-.022,ell(q,V(0,.5,-.32),V(.8,.8,.72)),.1),front(q)-q[...,1])
+BORNES_CHEVEUX=((-1.5,2.75,-1.75),(1.5,6.5,1.3))
+
+# --- fleur de velours dans les cheveux, côté gauche
+FL=V(.83,.62,.3);FN=V(.8,.25,.55);FN/=np.linalg.norm(FN);FX=np.cross(V(0,1,0),FN);FX/=np.linalg.norm(FX);FY=np.cross(FN,FX)
+def fleur(P):
+    q=(P-TETE)/HS-FL-FN*.08;x,y,z=q@FX,q@FY,q@FN;d=None
+    for n,ray,inc,tp in((6,.19,.1,.0),(5,.115,.42,.5),(3,.05,.9,.2)):
+        for i in range(n):
+            a=2*np.pi*(i+tp)/n;c,s=np.cos(a),np.sin(a);l=x*c+y*s-ray;m=-x*s+y*c;h=z-.02-inc*.16;ci,si=np.cos(inc),np.sin(inc);l,h=l*ci+h*si,-l*si+h*ci
+            e=ell(np.stack([l,m,h-.5*(l*l+m*m)/.2],-1),(0,0,0),(.135,.125,.032));d=e if d is None else np.minimum(d,e)
+    return d*HS
 
 # --- peinture
 def peau_visage(P,N,q,m,ao):
     c=np.tile(hexa('e3ad88'),(len(P),1));c=mel(c,hexa('f0c4a0'),st(q[:,1],.15,.6)*.5)
     g=lambda p,r:np.exp(-(((m-V(*p))/V(*r))**2).sum(1))
     c=mel(c,hexa('d9705f'),.62*g((.42,-.17,.68),(.17,.13,.3))+.35*g((0,-.16,.92),(.1,.08,.12)))
-    c=mel(c,hexa('7b4257'),.62*g((.29,.19,.76),(.2,.075,.2)));c=mel(c,hexa('a4684f'),.18*g((.28,-.1,.78),(.16,.05,.2)))
-    xb=np.clip(q[:,0]/.25,-1.3,1.3);yl=q[:,1]-(.03*xb*np.abs(xb)+.062*xb**2)
+    c=mel(c,hexa('8a3b2c'),.55*g((.3,.2,.76),(.21,.085,.2)));c=mel(c,hexa('e0a040'),.5*g((.27,.235,.78),(.13,.045,.2)));c=mel(c,hexa('a4684f'),.18*g((.28,-.1,.78),(.16,.05,.2)))
+    xb=np.clip(q[:,0]/.25,-1.3,1.3);yl=q[:,1]-pli_bouche(xb)
     lv=np.exp(-((yl+.497)/.082)**6)*np.exp(-((q[:,0])/.205)**8)*(q[:,2]>.7);c=mel(c,hexa('b01828'),.94*lv);c=mel(c,hexa('f08a86'),.35*lv*np.exp(-((yl+.56)/.022)**2)*np.exp(-(q[:,0]/.09)**2))
-    c=mel(c,hexa('4d0d14'),.95*np.exp(-((yl+.487)/.012)**2)*(np.abs(q[:,0])<.225)*(q[:,2]>.7))
-    c=c*touche(P,6,.035)[:,None];c=mel(hexa('84402f')*c/hexa('e3ad88'),c,ao**.75);return mel(c,hexa('ffe2c2'),.22*st(N[:,1],.2,.9)*ao)
+    c=mel(c,hexa('4d0d14'),.95*np.exp(-((yl+.487)/.012)**2)*np.exp(-(q[:,0]/.2)**8)*(q[:,2]>.7))
+    bas=1-st(P[:,1],3.75,4.1);ao=ao*(1-bas)+bas*(.45+.55*lisse(ao.astype(F),O['tete'],25));c=c*(1+(touche(P,6,.035)-1)*(1-bas))[:,None];c=mel(hexa('84402f')*c/hexa('e3ad88'),c,ao**.75);c=mel(c,hexa('2c120c'),.95*(((q-V(.215,-.375,.79))/V(.021,.021,.2))**2).sum(1)[:,None].__lt__(1)[:,0]);return mel(c,hexa('ffe2c2'),.22*st(N[:,1],.2,.9)*ao)

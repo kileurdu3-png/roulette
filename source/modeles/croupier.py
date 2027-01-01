@@ -211,16 +211,16 @@ if ELLE:calotte_elle=None;exec(open(os.path.join(ICI,'croupiere.py'),encoding='u
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete()
 O={}
 O['tete']=maille(tete,(-1.05,3.45,-1.0),(1.05,6.15,1.35),.021,15000,'tete',None,1)
-O['chemise']=maille(chemise,(-4.1,-.95,-1.05),(4.1,4.3,1.15),.034,17000,'chemise',None,2)
+O['chemise']=maille(chemise,*(((-2.3,-.95,-1.05),(2.3,4.1,1.1),.026,13000) if ELLE else((-4.1,-.95,-1.05),(4.1,4.3,1.15),.034,17000)),'chemise',None,2)
 O['main']=maille(main,C0-V(.75,1.05,.75),C0+V(1.2,.6,.85),.017,4600,'main')
 O['manchette']=maille(manchette,C0-V(.8,.55,.6),C0+V(.45,.75,.6),.02,1300,'manchette')
-O['col']=maille(col,(-1.05,3.4,-.9),(1.05,4.3,1.1),.0155,4400,'col',None,7)
-O['noeud']=maille(noeud,(-.8,3.2,.5),(.8,3.95,1.2),.014,2600,'noeud',None,2)
+if not ELLE:O['col']=maille(col,(-1.05,3.4,-.9),(1.05,4.3,1.1),.0155,4400,'col',None,7)
+if not ELLE:O['noeud']=maille(noeud,(-.8,3.2,.5),(.8,3.95,1.2),.014,2600,'noeud',None,2)
 L=meches()
 def calotte(q):
     h=q[...,1]-ligne(q[...,2],q[...,0]);return ell(q,(0,.27,-.1),(.735,.735,.84))-.055*st(h,.12,.5)+.05*(1-st(h,-.1,.2))
 if ELLE:calotte=calotte_elle
-O['cheveux']=maille(toutes(L,calotte),*(BORNES_CHEVEUX if ELLE else((-1.1,4.9,-1.15),(1.1,6.45,1.3))),.022,18000 if ELLE else 13000,'cheveux',blocs_meches(L,calotte))
+O['cheveux']=maille(toutes(L,calotte),*(BORNES_CHEVEUX if ELLE else((-1.1,4.9,-1.15),(1.1,6.45,1.3))),.022,19000 if ELLE else 13000,'cheveux',blocs_meches(L,calotte))
 def barbe(P):
     q=(P-TETE)/HS;m=miroir(q);v=visage(q)
     s=.007*np.sin(q[...,0]*62+7*np.sin(q[...,1]*7))
@@ -235,6 +235,9 @@ def sourcil(P):
     return (chaine(m,*SOURCIL,.03)+s)*HS
 O['sourcils']=maille(sourcil,(-.7,5.1,.6),(.7,5.5,1.15),.0135,1800,'sourcils',None,3)
 if ELLE:
-    O['gilet']=maille(gilet,(-1.35,-.9,-1.0),(1.35,3.8,1.0),.024,11000,'gilet',None,2)
+    O['gant']=maille(gant,(1.3,.6,-.75),(4.1,2.9,1.0),.022,3600,'gant',None,2)
+    O['ourlet']=maille(ourlet,(1.2,1.9,-.6),(2.3,3.1,.6),.017,700,'ourlet')
+    O['ceinture']=maille(ceinture,(-1.1,1.0,-.9),(1.1,1.85,.9),.021,1500,'ceinture',None,1)
+    O['fleur']=maille(fleur,TETE+FL*HS-.5,TETE+FL*HS+.55,.0125,2600,'fleur')
 print('total faces',sum(len(o.data.polygons) for o in O.values()))
 exec(open(os.path.join(ICI,'croupier_suite.py'),encoding='utf-8').read())
