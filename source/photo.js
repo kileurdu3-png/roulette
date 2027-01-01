@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
 const pre=process.argv[2]||'avant',TV=process.argv[3]==='tv',exe=process.env.CHROME;
 (async()=>{
-const srv=http.createServer((q,r)=>{let f='roulette'+decodeURIComponent(new URL(q.url,'http://x').pathname);if(f.endsWith('/'))f+='index.html';if(!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type',{'.html':'text/html','.js':'text/javascript','.mp3':'audio/mpeg','.glb':'model/gltf-binary'}[path.extname(f)]||'font/woff');r.end(fs.readFileSync(f))}).listen(0);
+const srv=http.createServer((q,r)=>{let f='roulette'+decodeURIComponent(new URL(q.url,'http://x').pathname);if(f.endsWith('/'))f+='index.html';if(!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type',{'.html':'text/html','.js':'text/javascript','.mp3':'audio/mpeg','.webp':'image/webp'}[path.extname(f)]||'font/woff');r.end(fs.readFileSync(f))}).listen(0);
 const port=srv.address().port,b=await chromium.launch({executablePath:exe||undefined,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']}),errs=[];
 const c=await b.newContext({viewport:{width:1600,height:900}}),p=await c.newPage();
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));

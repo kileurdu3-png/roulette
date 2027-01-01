@@ -1,5 +1,7 @@
 # Le croupier, sculpté dans Blender. Lancer depuis source/ :
 #   blender -b --factory-startup -P modeles/croupier.py            -> ../modeles/croupier.glb
+#   ... -- elle                                                    la croupière (formes dans croupiere.py)
+#   ... -- tv   (ou -- elle tv)                                    version légère pour la télé
 #   ... -- gris                                                    -> photos/croupier-gris.png, le corps seul
 # Repère du jeu : x à droite de l'écran, y vers le haut, z vers le joueur. Origine : taille du croupier.
 import bpy, sys, os, time
@@ -145,7 +147,7 @@ def main_loc(h):
     return u(d,chaine(h,[(.12,.1,-.03),(.245,.27,-.075),(.3,.42,-.1),(.315,.52,-.105)],[.085,.075,.066,.052],.02),.06)
 HY=D2;HP=V(0,-1,0)-(V(0,-1,0)@HY)*HY;HP/=np.linalg.norm(HP)     # paume vers le bas au repos
 HX=np.cross(HY,-HP);HM=np.stack([HX if HX[2]>0 else -HX,HY,-HP],0) # pouce vers l'avant
-def main(Q):return main_loc((Q-C0-.02*D2)@HM.T*1/1.12)*1.12
+def main(Q):return main_loc((Q-C0-.02*D2)@HM.T/1.12)*1.12
 
 # ---------------------------------------------------------------- cheveux, barbe, sourcils (repère de la tête)
 def ligne(z,x):return np.where(z>.25,.2+.36*st(z,.25,.62),np.where(z<-.1,.2-.62*st(-z,.1,.5),.2))
@@ -165,6 +167,7 @@ def meches():
 
 # ---------------------------------------------------------------- maillage
 def maille(f,lo,hi,h,cible,nom,par_bloc=None,doux=0):
+    cible=int(cible*(.34 if 'tv' in ARG and nom!='col' else 1))             # télé : trois fois moins de facettes
     lo,hi=V(*lo),V(*hi);n=np.ceil((hi-lo)/h).astype(int)+1
     ax=[lo[i]+h*np.arange(n[i],dtype=F) for i in range(3)];D=np.empty(n,F)
     if par_bloc: D=par_bloc(ax,n)
@@ -201,6 +204,10 @@ def toutes(L,cal):
         return d*HS
     return f
 
+KM,RS=1.12,.318                                    # taille des mains, rayon des strass
+SOURCIL=([(.1,.305,.86),(.25,.365,.845),(.41,.36,.755),(.545,.275,.62)],[.05,.056,.045,.014])
+ICI=os.path.dirname(os.path.abspath(__file__));ELLE='elle' in ARG
+if ELLE:calotte_elle=None;exec(open(os.path.join(ICI,'croupiere.py'),encoding='utf-8').read());calotte_elle=calotte
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete()
 O={}
 O['tete']=maille(tete,(-1.05,3.45,-1.0),(1.05,6.15,1.35),.021,15000,'tete',None,1)
@@ -212,7 +219,8 @@ O['noeud']=maille(noeud,(-.8,3.2,.5),(.8,3.95,1.2),.014,2600,'noeud',None,2)
 L=meches()
 def calotte(q):
     h=q[...,1]-ligne(q[...,2],q[...,0]);return ell(q,(0,.27,-.1),(.735,.735,.84))-.055*st(h,.12,.5)+.05*(1-st(h,-.1,.2))
-O['cheveux']=maille(toutes(L,calotte),(-1.1,4.9,-1.15),(1.1,6.45,1.3),.022,13000,'cheveux',blocs_meches(L,calotte))
+if ELLE:calotte=calotte_elle
+O['cheveux']=maille(toutes(L,calotte),*(BORNES_CHEVEUX if ELLE else((-1.1,4.9,-1.15),(1.1,6.45,1.3))),.022,18000 if ELLE else 13000,'cheveux',blocs_meches(L,calotte))
 def barbe(P):
     q=(P-TETE)/HS;m=miroir(q);v=visage(q)
     s=.007*np.sin(q[...,0]*62+7*np.sin(q[...,1]*7))
@@ -220,10 +228,13 @@ def barbe(P):
     bouc=np.maximum(v-.055,zone);bouc=u(bouc,ell(q,(0,-.99,.66),(.15,.14,.13)),.08);bouc=np.maximum(bouc,-(lg((q-V(0,-.5,.85))/V(1.5,1,1))-.135))
     mous=chaine(m,[(.025,-.335,.905),(.13,-.345,.87),(.235,-.385,.795),(.3,-.45,.715),(.315,-.53,.67)],[.036,.04,.035,.028,.02],.02)
     return u(bouc+s,mous,.03)*HS
-O['barbe']=maille(barbe,(-.5,3.6,.4),(.5,4.75,1.25),.0135,4200,'barbe',None,2)
+if ELLE:barbe=lambda P:np.full(P.shape[:-1],9,F)
+else:O['barbe']=maille(barbe,(-.5,3.6,.4),(.5,4.75,1.25),.0135,4200,'barbe',None,2)
 def sourcil(P):
     q=(P-TETE)/HS;m=miroir(q);s=0
-    return (chaine(m,[(.1,.305,.86),(.25,.365,.845),(.41,.36,.755),(.545,.275,.62)],[.05,.056,.045,.014],.03)+s)*HS
+    return (chaine(m,*SOURCIL,.03)+s)*HS
 O['sourcils']=maille(sourcil,(-.7,5.1,.6),(.7,5.5,1.15),.0135,1800,'sourcils',None,3)
+if ELLE:
+    O['gilet']=maille(gilet,(-1.35,-.9,-1.0),(1.35,3.8,1.0),.024,11000,'gilet',None,2)
 print('total faces',sum(len(o.data.polygons) for o in O.values()))
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'croupier_suite.py'),encoding='utf-8').read())
+exec(open(os.path.join(ICI,'croupier_suite.py'),encoding='utf-8').read())

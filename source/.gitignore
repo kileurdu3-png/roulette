@@ -2,3 +2,4 @@ node_modules/
 roulette/
 tvsrc/
 *.png
+!symboles/*.png

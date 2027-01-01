@@ -8,7 +8,7 @@ def hexa(h):return np.array([int(h[i:i+2],16)/255 for i in(0,2,4)],F)
 def mel(a,b,k):k=np.clip(k,0,1)[:,None];return a*(1-k)+b*k
 tous_cheveux=toutes(L,calotte)
 def scene(P):
-    Q=miroir(P);d=np.minimum.reduce([tete(P),chemise(P),col(P),noeud(P),barbe(P),manchette(Q)]);h=P[:,1]>4.6
+    Q=miroir(P);d=np.minimum.reduce([tete(P),chemise(P),col(P),noeud(P),barbe(P),manchette(Q)]+([gilet(P)] if ELLE else []));h=(P[:,1]>2.5)&(np.abs(P[:,0])<1.5) if ELLE else P[:,1]>4.6
     if h.any():d[h]=np.minimum(d[h],tous_cheveux(P[h]))
     m=Q[:,0]>3.2
     if m.any():d[m]=np.minimum(d[m],main(Q[m]))
@@ -38,21 +38,26 @@ def lisse(w,o,n=6):
 
 # --- peau du visage
 o=O['tete'];P,N=sommets(o),normales(o);q=(P-TETE)/HS;m=miroir(q);ao=creux(P,N)
-c=np.tile(hexa('dba27b'),(len(P),1));c=mel(c,hexa('e9b98f'),st(q[:,1],.15,.6)*.5)
-g=lambda p,r:np.exp(-(((m-V(*p))/V(*r))**2).sum(1))
-c=mel(c,hexa('d2715a'),.55*g((.42,-.17,.72),(.2,.16,.3))+.6*g((0,-.18,.98),(.16,.12,.16))+.5*st(m[:,0],.72,.82)*(np.abs(q[:,1])<.35))
-c=mel(c,hexa('a4684f'),.22*g((.3,-.08,.8),(.17,.06,.2))+.45*g((.3,.21,.78),(.2,.06,.2)))
-c=mel(c,hexa('9b7463'),.42*st(-q[:,1],.3,.55)*st(q[:,2],-.2,.25)*(1-g((0,-.5,.88),(.2,.09,.25))))       # ombre de barbe
-xb=np.clip(q[:,0]/.25,-1.3,1.3);yl=q[:,1]-(.03*xb*np.abs(xb)+.062*xb**2)
-lv=np.exp(-((yl+.492)/.062)**4)*np.exp(-((q[:,0])/.2)**6)*(q[:,2]>.7);c=mel(c,hexa('b5594f'),.85*lv);c=mel(c,hexa('57211f'),.95*np.exp(-((yl+.487)/.013)**2)*(np.abs(q[:,0])<.235)*(q[:,2]>.7))
-h=q[:,1]-ligne(q[:,2],q[:,0]);deg=st(h,-.12,.42)*(1-(q[:,2]>.35)*(h<.02));cs=hexa('2a1a12');c=mel(c,cs,deg*(.92+.08*bruit(q,30)))   # dégradé sur les côtés
-c=mel(c,hexa('3a2318'),.4*st(q[:,1],-.75,-.2)*0)
-c=c*touche(P,6,.045)[:,None];c=mel(hexa('7a3a2a')*c/hexa('dba27b'),c,ao**.75);c=mel(c,hexa('ffd9b0'),.22*st(N[:,1],.2,.9)*ao)
+if ELLE:c=peau_visage(P,N,q,m,ao)
+else:
+    c=np.tile(hexa('dba27b'),(len(P),1));c=mel(c,hexa('e9b98f'),st(q[:,1],.15,.6)*.5)
+    g=lambda p,r:np.exp(-(((m-V(*p))/V(*r))**2).sum(1))
+    c=mel(c,hexa('d2715a'),.55*g((.42,-.17,.72),(.2,.16,.3))+.6*g((0,-.18,.98),(.16,.12,.16))+.5*st(m[:,0],.72,.82)*(np.abs(q[:,1])<.35))
+    c=mel(c,hexa('a4684f'),.22*g((.3,-.08,.8),(.17,.06,.2))+.45*g((.3,.21,.78),(.2,.06,.2)))
+    c=mel(c,hexa('9b7463'),.42*st(-q[:,1],.3,.55)*st(q[:,2],-.2,.25)*(1-g((0,-.5,.88),(.2,.09,.25))))       # ombre de barbe
+    xb=np.clip(q[:,0]/.25,-1.3,1.3);yl=q[:,1]-(.03*xb*np.abs(xb)+.062*xb**2)
+    lv=np.exp(-((yl+.492)/.062)**4)*np.exp(-((q[:,0])/.2)**6)*(q[:,2]>.7);c=mel(c,hexa('b5594f'),.85*lv);c=mel(c,hexa('57211f'),.95*np.exp(-((yl+.487)/.013)**2)*(np.abs(q[:,0])<.235)*(q[:,2]>.7))
+    h=q[:,1]-ligne(q[:,2],q[:,0]);deg=st(h,-.12,.42)*(1-(q[:,2]>.35)*(h<.02));cs=hexa('2a1a12');c=mel(c,cs,deg*(.92+.08*bruit(q,30)))   # dégradé sur les côtés
+    c=mel(c,hexa('3a2318'),.4*st(q[:,1],-.75,-.2)*0)
+    c=c*touche(P,6,.045)[:,None];c=mel(hexa('7a3a2a')*c/hexa('dba27b'),c,ao**.75);c=mel(c,hexa('ffd9b0'),.22*st(N[:,1],.2,.9)*ao)
 w=np.maximum(st(P[:,1],3.72,4.36),st(P[:,2],.34,.52));ajoute('peau',o,c,{'tete':w,'buste':1-w})
 # --- mains
-o=O['main'];P,N=sommets(o),normales(o);ao=creux(P,N);l=(P-C0-.02*D2)@HM.T/1.12
+o=O['main'];P,N=sommets(o),normales(o);ao=creux(P,N);l=(P-C0-.02*D2)@HM.T/KM
 c=np.tile(hexa('dba27b'),(len(P),1));c=mel(c,hexa('cf7a60'),.55*st(l[:,1],.62,.85)+.35*np.exp(-((l[:,1]-.47)/.06)**2)*(l[:,2]>.02));c=mel(c,hexa('e8b394'),.45*st(-l[:,2],.03,.09))
 c=c*touche(P,8,.05)[:,None];c=mel(hexa('6b2f22')*c/hexa('dba27b'),c,ao)
+if ELLE:                                                    # vernis rouge au bout des doigts
+    for x_,y_,L_,r_,e_ in[(.148,.45,.36,.062,.13),(.05,.475,.41,.065,.03),(-.05,.46,.38,.062,-.06),(-.143,.42,.3,.054,-.17)]:
+        b_=V(x_+np.sin(e_)*(L_+.02),y_-.02+L_*.93,-.035-L_*.28);c=mel(c,hexa('b3142a'),(np.linalg.norm((l-b_)/V(1,1.5,1),axis=1)<.085)*(N@HM.T[:,2]>-.15))
 w=st((P-C0)@D2,-.22,.06)
 for s in(0,1):
     o2=O['main'] if s else O['main0'];ajoute('peau',o2,c,{f'main_{s}':w,f'avant_{s}':1-w})
@@ -72,11 +77,27 @@ for s in(0,1):ajoute('chemise',O['manchette'] if s else O['manchette0'],c,{f'ava
 # --- cheveux, barbe, sourcils
 def poil(P,N,fonce,clair,f):
     ao=creux(P,N);m=.5+.5*np.sin(P[:,0]*f*5+2.5*bruit(P,3,2));c=mel(hexa(fonce),hexa(clair)[None],(.12*m+.3*st(N[:,1]+.35*N[:,2],.3,1.1))*ao**2);return c*(.35+.65*ao)[:,None]
-o=O['cheveux'];P,N=sommets(o),normales(o);ajoute('poil',o,poil(P,N,'170d08','5b3a26',9),{'tete':np.ones(len(P),F)})
-o=O['barbe'];P,N=sommets(o),normales(o);ajoute('poil',o,poil(P,N,'2a150b','7a4a2b',14),{'tete':np.ones(len(P),F)})
-o=O['sourcils'];P,N=sommets(o),normales(o);d=P[:,0]>0;ajoute('poil',o,poil(P,N,'170d08','4a2e1d',16),{'sourcil_1':d*1.,'sourcil_0':(~d)*1.})
+o=O['cheveux'];P,N=sommets(o),normales(o);wt=st(P[:,1],3.35,4.35) if ELLE else np.ones(len(P),F);ajoute('poil',o,poil(P,N,'4a1509','c8602c',7) if ELLE else poil(P,N,'170d08','5b3a26',9),{'tete':wt,'buste':1-wt})
+if not ELLE:o=O['barbe'];P,N=sommets(o),normales(o);ajoute('poil',o,poil(P,N,'2a150b','7a4a2b',14),{'tete':np.ones(len(P),F)})
+o=O['sourcils'];P,N=sommets(o),normales(o);d=P[:,0]>0;ajoute('poil',o,poil(P,N,*(('3a140a','6b2f18') if ELLE else('170d08','4a2e1d')),16),{'sourcil_1':d*1.,'sourcil_0':(~d)*1.})
 # --- nœud papillon
 o=O['noeud'];P,N=sommets(o),normales(o);ao=creux(P,N);c=np.tile(hexa('eab54a'),(len(P),1))*touche(P,9,.07)[:,None];ajoute('or',o,mel(hexa('6b3a10')*c,c,ao),{'buste':np.ones(len(P),F)})
+# --- gilet de satin noir bordé d'or, boutons dorés
+if ELLE:
+    o=O['gilet'];P,N=sommets(o),normales(o);ao=creux(P,N);b,t=bras(miroir(P));v=(P[:,1]-encol(P))*.43
+    c=np.tile(hexa('2b2733'),(len(P),1))*touche(P,2.6,.1)[:,None];c=mel(c,hexa('6d6580'),.5*st(courbe(gilet,P,.1),.8,4.5)*ao+.16*np.clip(bruit(P,1.3,4),0,1));c=mel(hexa('0c0a10'),c,ao**.9)
+    av=(P[:,2]>0);c=mel(c,hexa('3c3648'),.55*av*np.exp(-((v+.055)/.05)**4));c=mel(c,hexa('d9a441'),.95*av*np.exp(-((v+.006)/.017)**4)*(P[:,1]<3.5))
+    w=lisse(st(torse(miroir(P))-b,-.28,.36).astype(F),o,10);ajoute('gilet',o,c,pc(P,w,np.zeros(len(P),F)))
+    def boutons(P):
+        d=None
+        for p in BT:e=ell(P,p,(.052,.052,.034));d=e if d is None else np.minimum(d,e)
+        return d
+    BT=[]
+    for y in(1.86,1.52,1.18,.84,.5):
+        p=V(0,y,1.3)
+        for _ in range(60):p[2]-=np.clip(gilet(p[None])[0],-.1,.3)*.8
+        BT.append((0,y,float(p[2])+.012))
+    O['boutons']=maille(boutons,(-.1,.4,.2),(.1,1.96,1.0),.012,900,'boutons');o=O['boutons'];P,N=sommets(o),normales(o);ajoute('or',o,np.tile(hexa('eab54a'),(len(P),1))*(.75+.25*st(N[:,1],-.6,.6))[:,None],{'buste':np.ones(len(P),F)})
 # --- yeux : iris peint, reflet, paupières mobiles
 def nappe(f,nu,nv,ferme=False):
     a=[(i,j) for i in range(nu+1) for j in range(nv+1)];P=np.array([f(i/nu,j/nv) for i,j in a],F);T=[]
@@ -85,7 +106,7 @@ def nappe(f,nu,nv,ferme=False):
     return P,np.array(T,np.int32)
 for s in(0,1):
     sg=1 if s else -1;ce=TETE+HS*OEIL*V(sg,1,1);rr=RO*HS;ry=-.05*sg
-    ang=np.radians([0,6,12.5,13.5,20,27,30.5,32,36,48,62,80,100]);cl=['0b0605','0b0605','0b0605','3f2212','532e17','3a1f10','150a06','cdbfb0','f4ece0','f1e7da','e6cfc0','c98f7c','a86a58']
+    ang=np.radians([0,6,12.5,13.5,20,27,30.5,32,36,48,62,80,100]);cl=[*(('0b0605','0b0605','0b0605','2f6a3f','3f8a52','1f4d30','0c1a10') if ELLE else('0b0605','0b0605','0b0605','3f2212','532e17','3a1f10','150a06')),'cdbfb0','f4ece0','f1e7da','e6cfc0','c98f7c','a86a58']
     P=[];C=[];T=[];nb=28
     for i,(an,h) in enumerate(zip(ang,cl)):
         for j in range(nb):
@@ -97,12 +118,15 @@ for s in(0,1):
     v0=V(.2,.27,.94);v0/=np.linalg.norm(v0);X=np.cross(V(0,1,0),v0);X/=np.linalg.norm(X);Y=np.cross(v0,X);k=12;P=np.array([v0]+[v0+.085*(np.cos(a)*X+np.sin(a)*Y) for a in np.arange(k)*2*np.pi/k],F)
     PIECES.append(['reflet',ce+P*rr*1.012,np.tile(v0,(k+1,1)),np.ones((k+1,3),F),np.array([(0,1+i,1+(i+1)%k) for i in range(k)],np.int32),{'tete':np.ones(k+1,F)},None])
     f=lambda a,b:(lambda x,y:V(np.sin(x)*np.cos(y),np.sin(y),np.cos(x)*np.cos(y)))(np.radians(-82+164*a),np.radians(-25+97*b))
-    P,T=nappe(f,20,14);y=np.repeat(np.arange(15)[None]/14,21,0).ravel();c=mel(np.tile(hexa('cf9470'),(len(P),1))*(.82+.18*st(y,.1,.5))[:,None],hexa('1a0d08'),1-st(y,.07,.13));PIECES.append(['peau',ce+P*(rr+.015*HS),P,c,T,{f'paup_{s}':np.ones(len(P),F)},None])
+    P,T=nappe(f,20,14);y=np.repeat(np.arange(15)[None]/14,21,0).ravel();c=mel(np.tile(hexa('8a4a5c' if ELLE else 'cf9470'),(len(P),1))*(.82+.18*st(y,.1,.5))[:,None],hexa('1a0d08'),1-st(y,.07,.13));PIECES.append(['peau',ce+P*(rr+.015*HS),P,c,T,{f'paup_{s}':np.ones(len(P),F)},None])
+    if ELLE:                                                # cils : une frange relevée, plus longue vers l'extérieur, portée par la paupière
+        f=lambda a,b:(lambda x,y,r:r*V(np.sin(x)*np.cos(y),np.sin(y),np.cos(x)*np.cos(y)))(np.radians(-66+136*a)*sg,np.radians(-25+(4+26*a)*b*b-8*b*(1-b)),1+b*(.1+.2*a)*(.72+.28*np.cos(a*13*2*np.pi)*b))
+        P,T=nappe(f,52,4);K=P/lg(P)[:,None];c=np.tile(hexa('120806'),(len(P),1));PIECES.append(['poil',ce+P*(rr+.016*HS),K,c,np.concatenate([T,T[:,::-1]]),{f'paup_{s}':np.ones(len(P),F)},None])
 # --- strass des poignets
 P=[];T=[];K=[];g=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)],F);gf=[(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)]
 E1=np.cross(D2,V(0,0,1));E1/=np.linalg.norm(E1);E2=np.cross(D2,E1)
 for i in range(54):
-    t=i*2.39996;p=C0+D2*(-.33+.29*(i/53))+(np.cos(t)*E1+np.sin(t)*E2)*.318;z=.022+.018*rng.random();n0=len(P)*3
+    t=i*2.39996;p=C0+D2*(-.33+.29*(i/53))+(np.cos(t)*E1+np.sin(t)*E2)*RS;z=.022+.018*rng.random();n0=len(P)*3
     for a,b,k in gf:
         v=np.array([g[a],g[b],g[k]])*z*V(1,1.2,1);n=np.cross(v[1]-v[0],v[2]-v[0]);n/=np.linalg.norm(n)
         if n@v[0]<0:v=v[::-1];n=-n
@@ -122,10 +146,11 @@ def decal(nom,f,x0,x1,y0,y1,nx,ny,dirz,uvf,incl=0,c0=None):
         for j in range(ny):k=i*(ny+1)+j;a=[(k,k+ny+1,k+1),(k+1,k+ny+1,k+ny+2)];T+=a if dirz>0 else [x[::-1] for x in a]
     P=p.reshape(-1,3);PIECES.append([nom,P,n.reshape(-1,3),np.tile(hexa('ffffff'),(len(P),1))*(creux(P,n.reshape(-1,3))*.45+.55)[:,None],np.array(T,np.int32),{'buste':np.ones(len(P),F)},np.stack(uvf(U_.ravel(),W_.ravel()),-1).astype(F)]);return P
 H,Wc=1757,2048;vy=lambda y:1-y/H
-Pd=decal('dessin',chemise,-1.02,1.02,1.32,3.08,44,36,-1,lambda a,b:(.25+(1-a-.5)*2*347/Wc,vy(980)+(vy(340)-vy(980))*b))
+Pd=decal('dessin',gilet if ELLE else chemise,*((-.62,.62,1.98,3.05) if ELLE else(-1.02,1.02,1.32,3.08)),44,36,-1,lambda a,b:(.25+(1-a-.5)*2*347/Wc,vy(980)+(vy(340)-vy(980))*b))
 b_,t_=bras(miroir(Pd));wd=st(torse(miroir(Pd))-b_,-.28,.36);PIECES[-1][5]=pc(Pd,wd,np.zeros(len(Pd),F))
-decal('dessin',chemise,-.115,.115,-.3,3.3,5,70,1,lambda a,b:(.75+(a-.5)*2*40/Wc,vy(1757)+(vy(255)-vy(1757))*b))
-for i,(x,y,an) in enumerate([(-.47,3.74,.28),(-.27,3.68,.34),(.27,3.68,-.34),(.47,3.74,-.28)]):decal(f'carte{i}',col,-.062,.062,-.083,.083,4,5,1,lambda a,b:(a,b),an,(x,y))
+if not ELLE:
+    decal('dessin',chemise,-.115,.115,-.3,3.3,5,70,1,lambda a,b:(.75+(a-.5)*2*40/Wc,vy(1757)+(vy(255)-vy(1757))*b))
+    for i,(x,y,an) in enumerate([(-.47,3.74,.28),(-.27,3.68,.34),(.27,3.68,-.34),(.47,3.74,-.28)]):decal(f'carte{i}',col,-.062,.062,-.083,.083,4,5,1,lambda a,b:(a,b),an,(x,y))
 
 # ---------------------------------------------------------------- fichier : en-tête JSON, puis tableaux compacts
 import json,struct
@@ -151,5 +176,5 @@ for nom,ps in mats.items():
     if ps[0][6] is not None:e['uv']=met(np.concatenate([p[6] for p in ps]).astype(F))
     ent['pieces'].append(e);nv+=len(P);nt+=len(T)
 h=json.dumps(ent,separators=(',',':')).encode();h+=b' '*(-len(h)%4)
-d='../modeles';os.makedirs(d,exist_ok=True);open(d+'/croupier.bin','wb').write(struct.pack('<I',len(h))+h+blob)
-print('croupier.bin',round((len(h)+len(blob))/1e3),'Ko',nv,'sommets',nt,'triangles',round(time.time()-T0,1),'s')
+d='../modeles';os.makedirs(d,exist_ok=True);nom=('croupiere' if ELLE else 'croupier')+('-tv' if 'tv' in ARG else '')+'.bin';open(d+'/'+nom,'wb').write(struct.pack('<I',len(h))+h+blob)
+print(nom,round((len(h)+len(blob))/1e3),'Ko',nv,'sommets',nt,'triangles',round(time.time()-T0,1),'s')
