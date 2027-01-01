@@ -25,10 +25,10 @@ const res=p=>p.evaluate(()=>[...document.querySelectorAll('.res')].map(d=>d.chil
 const go=async n=>{await T.waitForTimeout(1500);await T.screenshot({path:'m1.png'});await G[0].screenshot({path:'m2.png'});await T.evaluate(n=>__t.force(n),n);await T.click('#spin');for(const p of [T,...G])await wait(p,"!document.querySelector('#side').hidden");await T.waitForTimeout(700)};
 await val(G[0],1);await tap(G[0],'n32');await val(G[0],2);await tap(G[0],'s3');           // 1 sur le 32, 2 sur noir
 await val(G[1],3);await tap(G[1],'s2');await tap(G[1],'s2');                                // 3 puis 3 : plafonné à 5
-await val(G[2],2);await tap(G[2],'dz2');
-await go(33);console.log('33 noir. Attendu : Zoé donne 2, Anthony donne 2 + boit 1, Marius boit 5\n ->',await res(T));console.log('   téléphone Anthony :',await res(G[0]));
+await val(G[2],2);await tap(G[2],'dz2');await val(G[2],'v');await tap(G[2],'s3');await tap(G[2],'s3');await val(G[1],'v');await tap(G[1],'n33'); // un seul verre par tour, même en insistant
+await go(33);console.log('33 noir. Attendu : Zoé donne 4 gorgées + 1 verre, Anthony donne 2 + boit 1, Marius donne 5 verres + boit 5 gorgées\n ->',await res(T));console.log('   téléphone Anthony :',await res(G[0]));
 await T.screenshot({path:'m3.png'});await G[0].screenshot({path:'m4.png'});await T.click('#next');for(const p of G)await wait(p,"document.querySelector('#side').hidden&&!__t.net.busy&&!__t.S.bets.length");
 console.log('mises remises à zéro partout');
-await T.evaluate(()=>{__t.S.bonus=true;__t.push(true)});await T.waitForTimeout(800);await val(G[0],1);await tap(G[0],'n32');await G[1].click('#rebet');
-await go(32);console.log('bonus, 32 rouge. Attendu : Anthony donne 5, Marius donne 5\n ->',await res(T));
+await T.evaluate(()=>{__t.S.multi=false;__t.push(true)});await T.waitForTimeout(800);await val(G[0],1);await tap(G[0],'n32');await G[1].click('#rebet');
+await go(32);console.log('sans multiplicateur, 32 rouge. Attendu : Anthony donne 1, Marius donne 5 + boit 1 verre\n ->',await res(T));
 console.log('erreurs',errs);process.exit()})().catch(e=>{console.log('ÉCHEC',e.message,errs);process.exit(1)});

@@ -5,7 +5,8 @@
 @font-face{font-family:"Alegreya Sans";font-weight:800;src:url(alegreya-sans-latin-800-normal.woff) format("woff")}
 
 :root{--laiton:#d8b26a;--ivoire:#f6ecd4;--nuit:rgba(14,9,6,.82)}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}button{touch-action:manipulation}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#0b0705;color:#f6ecd4;font:500 16px "Alegreya Sans",sans-serif}
 #gl{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:none}
@@ -63,7 +64,7 @@ button:active{background:#d8b26a;color:#1a1006}
 #box button.on{background:#d8b26a;color:#1a1006;font-weight:800}
 .row{display:flex;gap:8px}.row>*{flex:1}
 #qr canvas{display:block;width:300px;margin:auto;border-radius:4px}
-#u{word-break:break-all;font-size:14px;text-align:center;user-select:text;-webkit-user-select:text}
+#u{word-break:break-all;font-size:14px;text-align:center}
 #info #chrono{font-size:24px;line-height:1;height:34px;min-width:74px;padding:0 10px;background:#150d08;border-color:#d8b26a}
 #info #chrono.vite{background:#b3142a;border-color:#fff;color:#fff}
 .client #chrono{pointer-events:none!important}
@@ -77,7 +78,12 @@ button:active{background:#d8b26a;color:#1a1006}
 .tours{display:flex;align-items:center;gap:8px}.tours h3{flex:1;text-align:center;margin:0!important}.tours button{width:46px;font-size:24px;line-height:1;padding:0!important}.tours button:disabled{opacity:.25}
 .tv #next:disabled{opacity:1;background:none;border:0;color:#ffe08a}
 .vol{display:flex;align-items:center;gap:12px}.vol input{flex:1;padding:0!important;accent-color:#d8b26a;height:34px}
+#cotes{display:none;position:absolute;left:6px;right:6px;justify-content:space-between;font-size:14px;color:#f1e4c4;text-shadow:0 1px 3px #000;white-space:nowrap}#cotes b{color:#ffd98a;font-weight:800}
+.portrait #cotes{display:flex;bottom:132px;padding:0 4px}.roule #cotes{display:none}
+.ver{font-size:13px;color:#a79a7e;text-align:center}
 /*TV*/
+.tv #cotes{display:block;top:76px;left:12px;right:12px;font-size:25px;text-align:center}.tv #cotes span{margin:0 14px}
+#ver{position:fixed;left:14px;bottom:8px;font-size:24px;color:#ecd9a8;text-shadow:0 1px 3px #000}
 .tv #gl,.tv #shade,.tv #fx{right:auto;width:74%}
 .tv #players,.tv #bar,.tv #full,.tv #snd,.tv #inv,.tv #gor{display:none!important}
 .tv #info{top:14px;height:56px}.tv #label{font-size:25px}.tv .hist em{width:36px;height:36px;font-size:20px;line-height:36px;text-align:center;margin-left:4px}.tv .hist em:nth-child(n+8){display:none}
@@ -112,7 +118,7 @@ button:active{background:#d8b26a;color:#1a1006}
 .portrait .hist{margin-right:auto}
 .portrait #full{display:none}
 .portrait #bar{left:6px;right:6px;bottom:6px;height:auto;flex-wrap:wrap;justify-content:center;gap:6px}
-.portrait .val{margin:0 18px}
+.portrait .val{margin:0 9px}
 .portrait .act{flex:1;padding:0 4px}
 .portrait #spin{flex:1 0 100%;height:54px;margin:0}
 .portrait #side{left:8px;right:8px;top:46%;bottom:8px;width:auto}
@@ -124,7 +130,7 @@ button:active{background:#d8b26a;color:#1a1006}
   <div id="hud">
     <div id="players"></div>
     <div id="info"><span id="label"></span><button id="chrono" class="y" hidden></button><div class="hist y" id="hist"></div><button id="gor">Gorgées</button><button id="inv" hidden>Inviter</button><button id="snd">Son</button><button id="full">Plein écran</button></div>
-    <div id="bar"></div>
+    <div id="cotes"></div><div id="bar"></div>
   </div>
   <div id="side" hidden><div id="num" class="y"></div><div id="desc"></div><div id="results"></div><p id="eau" hidden>Pause : un verre d'eau pour tout le monde</p><button id="next" class="y">Nouveau tour</button></div>
 </div>
@@ -133,4 +139,4 @@ button:active{background:#d8b26a;color:#1a1006}
 <div id="rot">Tourne ton téléphone à l'horizontale<br>pour ouvrir la table.</div>
 <div id="attente" style="position:fixed;left:0;bottom:0;padding:20px;font-size:20px">Chargement de la table…</div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('attente');if(a)a.textContent='Cette télé ne peut pas afficher le jeu ('+m+')'}</script>
-<script src="app.js?1798761069898"></script><script>if(window.ROULETTE_PRET){var a=document.getElementById('attente');a.parentNode.removeChild(a)}</script></body></html>
+<script src="app.js?1798761774430"></script><script>if(window.ROULETTE_PRET){var a=document.getElementById('attente');a.parentNode.removeChild(a)}</script></body></html>
