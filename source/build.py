@@ -697,7 +697,7 @@ const bar=$('#bar');
 JETONS.forEach(v=>{const b=document.createElement('button');b.className='val';b.dataset.v=v;b.setAttribute('aria-label','Miser '+(v===VERRE?vv(1):gg(v)));b.onclick=()=>{S.value=v;sChip();save();render()};bar.appendChild(b)});
 const drawVals=()=>document.querySelectorAll('.val').forEach((b,i)=>b.replaceChildren(chipTop(player(S.active)?.color||'#7a6a4a',JETONS[i])));
 // rappel des multiplicateurs, sous le tapis du téléphone et en haut de la télé
-function cotes(){cotes.m=S.cote;const c=$('#cotes');c.hidden=!S.cote;c.innerHTML=[[losange(1)+losange(0),1,18],['<s class="g">1-12</s>',2,12],[plan(6),5,6],[plan(4),8,4],[plan(3),11,3],[plan(2),17,2],[plan(1),35,1]].map(([d,n,q])=>`<span>${d}<b>${fois(n*S.cote)}<small>${q} numéro${q>1?'s':''}</small></b></span>`).join('');drawMat()}
+function cotes(){cotes.m=S.cote;const c=$('#cotes');c.hidden=!S.cote;c.innerHTML=[[losange(1)+losange(0),1,18],['<s class="g">1-12</s>',2,12],[plan(6),5,6],[plan(4),8,4],[plan(3),11,3],[plan(2),17,2],[plan(1),35,1]].map(([d,n,q])=>`<span>${d}<b>${fois(n*S.cote)}<small>${q} chance${q>1?'s':''}<br>sur 37</small></b></span>`).join('');drawMat()}
 function act(t,fn,id){const b=document.createElement('button');b.className='act';b.textContent=t;b.onclick=fn;b.id=id;bar.appendChild(b);return b}
 act('Annuler',()=>{if(CLIENT){if(canPlay())act2('undo');return}undo(S.active);save();render()},'undo');
 if(CLIENT)act('Remettre',()=>{if(canPlay()&&act2('rebet'))sChip()},'rebet');

@@ -159,7 +159,7 @@ if(CLIENT)document.body.classList.add('client');if(TV)document.body.classList.ad
 const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const COLORS=['#2f7bd9','#e0483c','#e59a14','#8b4fd1','#19a974','#e2569c','#14a7b8','#8a6b4a','#6c7a89','#9aa81a','#f26b1d','#3d4bc4'];
-const VERSION='20270101.0208',VALUES=[1,2,3,5],VERRE='v',JETONS=[...VALUES,VERRE], gg=n=>n+(n>1?' gorgées':' gorgée'), vv=n=>n+(n>1?' verres':' verre')+' cul sec', qte=(g,v)=>[g?gg(g):'',v?vv(v):''].filter(x=>x).join(' et ');
+const VERSION='20270101.0218',VALUES=[1,2,3,5],VERRE='v',JETONS=[...VALUES,VERRE], gg=n=>n+(n>1?' gorgées':' gorgée'), vv=n=>n+(n>1?' verres':' verre')+' cul sec', qte=(g,v)=>[g?gg(g):'',v?vv(v):''].filter(x=>x).join(' et ');
 const col=n=>n===0?'g':RED.has(n)?'r':'n', HEX={r:'#8e0f20',n:'#0d0a09',g:'#06603a'};
 const F='"Yeseva One",Georgia,serif', FS='"Alegreya Sans",sans-serif', STEP=Math.PI*2/37;
 
@@ -696,7 +696,7 @@ const bar=$('#bar');
 JETONS.forEach(v=>{const b=document.createElement('button');b.className='val';b.dataset.v=v;b.setAttribute('aria-label','Miser '+(v===VERRE?vv(1):gg(v)));b.onclick=()=>{S.value=v;sChip();save();render()};bar.appendChild(b)});
 const drawVals=()=>document.querySelectorAll('.val').forEach((b,i)=>b.replaceChildren(chipTop(player(S.active)?.color||'#7a6a4a',JETONS[i])));
 // rappel des multiplicateurs, sous le tapis du téléphone et en haut de la télé
-function cotes(){cotes.m=S.cote;const c=$('#cotes');c.hidden=!S.cote;c.innerHTML=[[losange(1)+losange(0),1,18],['<s class="g">1-12</s>',2,12],[plan(6),5,6],[plan(4),8,4],[plan(3),11,3],[plan(2),17,2],[plan(1),35,1]].map(([d,n,q])=>`<span>${d}<b>${fois(n*S.cote)}<small>${q} numéro${q>1?'s':''}</small></b></span>`).join('');drawMat()}
+function cotes(){cotes.m=S.cote;const c=$('#cotes');c.hidden=!S.cote;c.innerHTML=[[losange(1)+losange(0),1,18],['<s class="g">1-12</s>',2,12],[plan(6),5,6],[plan(4),8,4],[plan(3),11,3],[plan(2),17,2],[plan(1),35,1]].map(([d,n,q])=>`<span>${d}<b>${fois(n*S.cote)}<small>${q} chance${q>1?'s':''}<br>sur 37</small></b></span>`).join('');drawMat()}
 function act(t,fn,id){const b=document.createElement('button');b.className='act';b.textContent=t;b.onclick=fn;b.id=id;bar.appendChild(b);return b}
 act('Annuler',()=>{if(CLIENT){if(canPlay())act2('undo');return}undo(S.active);save();render()},'undo');
 if(CLIENT)act('Remettre',()=>{if(canPlay()&&act2('rebet'))sChip()},'rebet');
