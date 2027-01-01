@@ -17,6 +17,7 @@ Projet en français. Les deux personnes qui y travaillent ne codent pas : répon
   - `croupier.py` : le croupier (sans rien), la croupière (`-- elle`), et leur version légère pour la télé (`-- tv`, `-- elle tv`).
   - `roue.py`, entouré de `roue_images.py avant` et `roue_images.py apres` : la roue, la bille, l'or et la lumière du tapis, déjà peinte dans les images.
   - `jeton.py` et `symboles.py` : images de `source/symboles/`, collées dans la page par `build.py`.
+- `source/modeles/mises.py` : les petits plans du tapis du rappel des multiplicateurs (Python seul). `source/resultat.js` : photos du résultat expliqué, de 3 à 20 joueurs.
 - `source/large.js` : photos de la vue large de la télé et du lancer, avec le croupier puis la croupière.
 - `source/photo.js` : photos du croupier et de la table dans `source/photos/`, pour comparer avant et après.
 
@@ -30,6 +31,7 @@ Projet en français. Les deux personnes qui y travaillent ne codent pas : répon
 ## À savoir
 - Pas de maître de la soirée : le croupier est un robot. 20 secondes pour miser (10 dès que tous ont misé), la roue part, le résultat reste 15 secondes, puis le tour suivant s'ouvre tout seul. Aucun joueur ne peut lancer, couper ou mettre en pause ; les réglages sont ouverts à tous.
 - Mises : des gorgées (5 au plus par tour) ou un verre cul sec (1 par tour). Gagné, on donne la mise multipliée par le vrai rapport de la roulette (1 couleur, pair, moitié ; 2 douzaine, colonne ; 5 sixain ; 8 carré ; 11 transversale ; 17 cheval ; 35 numéro seul), divisé par deux par défaut (réglage Sans, Moitié, Vrais), arrondi au-dessus, 5 verres au plus. Perdu, on boit sa mise, sans multiplicateur. Les deux se coupent dans les réglages.
+- Résultat : chacun voit pourquoi il donne (mises gagnées et calcul) et pourquoi il boit (mises perdues), sur la télé, le téléphone et le bouton Gorgées (`pourquoi()`).
 - Version au format aaaammjj.hhmm, en bas à gauche de la télé et en bas des réglages : date de la fabrication.
 - On entre dans la partie seulement en scannant le QR code : pas d'ajout de joueur à la main.
 - Télé : vue large (roue, tapis, croupier) tout le temps, sauf pendant que la roue tourne, où l'on ne voit qu'elle. Le croupier et la croupière se relaient, un tour chacun (`prend()`, `veille()`).
