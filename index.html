@@ -159,7 +159,7 @@ if(CLIENT)document.body.classList.add('client');if(TV)document.body.classList.ad
 const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const COLORS=['#2f7bd9','#e0483c','#e59a14','#8b4fd1','#19a974','#e2569c','#14a7b8','#8a6b4a','#6c7a89','#9aa81a','#f26b1d','#3d4bc4'];
-const VERSION='20270101.0229',VALUES=[1,2,3,5],VERRE='v',JETONS=[...VALUES,VERRE], gg=n=>n+(n>1?' gorgées':' gorgée'), vv=n=>n+(n>1?' verres':' verre')+' cul sec', qte=(g,v)=>[g?gg(g):'',v?vv(v):''].filter(x=>x).join(' et ');
+const VERSION='20270101.0240',VALUES=[1,2,3,5],VERRE='v',JETONS=[...VALUES,VERRE], gg=n=>n+(n>1?' gorgées':' gorgée'), vv=n=>n+(n>1?' verres':' verre')+' cul sec', qte=(g,v)=>[g?gg(g):'',v?vv(v):''].filter(x=>x).join(' et ');
 const col=n=>n===0?'g':RED.has(n)?'r':'n', HEX={r:'#8e0f20',n:'#0d0a09',g:'#06603a'};
 const F='"Yeseva One",Georgia,serif', FS='"Alegreya Sans",sans-serif', STEP=Math.PI*2/37;
 
@@ -179,7 +179,7 @@ function bet(p,b,amt,v){if(v){if(!S.verre||verres(p.id))return false;S.bets.push
   amt=Math.floor(amt);if(!(amt>0)||amt>room(p))return false;S.bets.push({pid:p.id,id:b.id,nums:b.nums,pay:b.pay,x:b.x,y:b.y,amt});return true}
 const net={conns:[],seen:new Set(),vu:{},t0:Date.now(),v:0,last:0,phase:'bet',n:0,D:60,timer:0};
 // ce que rapporte une mise gagnée : les vrais rapports de la roulette (35 pour un numéro, 17, 11, 8, 5, 2, puis 1), entiers ou de moitié ; 0 = sans multiplicateur
-const PLAFOND=5, mult=b=>S.cote?Math.min(PLAFOND,b.pay)*S.cote:1, prix=(b,g)=>b.amt*(g||!b.v?mult(b):1) /* perdu : les gorgées sont multipliées aussi, un verre reste un verre */, fois=n=>'×'+(''+n).replace('.',','), VMAX=5, donne=l=>[Math.ceil(l[0]),Math.ceil(l[1]),Math.min(VMAX,Math.ceil(l[2])),l[3]];
+const RAPPORT={1:5,2:4,3:3.5,4:3,6:2.5,12:2,18:1} /* numéros couverts : multiplicateur, du plus risqué au plus sûr */, mult=b=>S.cote?RAPPORT[b.nums.length]*S.cote:1, prix=(b,g)=>b.amt*(g||!b.v?mult(b):1) /* perdu : les gorgées sont multipliées aussi, un verre reste un verre */, fois=n=>'×'+(''+n).replace('.',','), VMAX=5, donne=l=>[Math.ceil(l[0]),Math.ceil(l[1]),Math.min(VMAX,Math.ceil(l[2])),l[3]];
 let spinning=false, forced=null, marker=null;
 
 /* ---------- son ---------- */
@@ -326,7 +326,7 @@ function drawMat(){
       g.strokeStyle='#efe0b8';g.lineWidth=2.4;g.strokeRect(c.x,c.y,c.w,c.h);
       g.save();g.translate(c.x+c.w/2,c.y+c.h/2);if(portrait)g.rotate(-Math.PI/2);
       // chaque case porte son multiplicateur, en or : ×5 sur un numéro, ×2 sur une douzaine ou une ligne, ×1 sur rouge, noir, pair...
-      const col2=c.t==='2 à 1',douz=c.out&&c.w>200,zero=c.t==='0',M=S.cote?fois((!c.out?PLAFOND:douz||col2?2:1)*S.cote):'';
+      const col2=c.t==='2 à 1',douz=c.out&&c.w>200,zero=c.t==='0',M=S.cote?fois(RAPPORT[!c.out?1:douz||col2?12:18]*S.cote):'';
       let dx=0,dy=2,f=!c.out?zero?48:TV?44:38:douz?34:M?25:27,mx=0,my=0,mf=24;
       if(portrait){f=c.out?27:46;if(!c.out){dx=zero?0:-lw*.15;mx=zero?lw*.16:lw*.29;my=3;mf=27}else{dy=M?-15:2;my=20;mf=27}}
       else if(zero){dy=M?-22:-14;my=22;mf=28}else if(!c.out){dy=TV?M?-38:-30:M?-19:-16;my=TV?-3:9;mf=TV?27:20;if(!TV)f=M?32:36}
@@ -517,7 +517,9 @@ let crou=(()=>{
   return{shiny,brille,body,head,arms,solve,expr,dessin,suit,ancien:[body,arms[0].G,arms[1].G]}})();
 /* le croupier sculpté dans Blender (source/modeles) prend la place de l'ancien dès qu'il est chargé ; sinon l'ancien reste */
 let sp=null,modele=0;const acteurs=[];
-// le croupier et la croupière se relaient, un tour chacun
+// croupier ou croupière au hasard à chaque tour : deux et deux, mélangés, par groupe de quatre tours ; la télé et les téléphones tirent pareil (code de la table et numéro du tour)
+function tire(i){const g=Math.floor(i/4),L=[0,0,1,1];let h=2166136261;const t=(CLIENT||S.code||'')+'/'+g;for(let k=0;k<t.length;k++)h=Math.imul(h^t.charCodeAt(k),16777619)>>>0;
+  for(let k=3;k>0;k--){h=(Math.imul(h^(h>>>15),2246822519)+k)>>>0;const j=(h>>>8)%(k+1),x=L[k];L[k]=L[j];L[j]=x}return L[((i%4)+4)%4]}
 function prend(i){const c=acteurs[i%2]||acteurs[0]||acteurs[1];if(!c)return;acteurs.forEach(a=>{if(a){a.G.visible=a===c;if(a!==c)a.shiny(false)}});if(c!==crou){c.shiny(false);crou=c}}
 function croupierBlender(buf,rang){
   const u8=new Uint8Array(buf),lon=new DataView(buf).getUint32(0,true),E=JSON.parse(String.fromCharCode.apply(null,u8.subarray(4,4+lon))),B=4+lon,X=THREE.Vector3,O=ancien;
@@ -550,7 +552,7 @@ function croupierBlender(buf,rang){
   function shiny(on){for(const m of rang?[M.gilet]:[M.chemise]){m.color.set(on?rang?'#ffe08a':'#ffc84a':'#ffffff');if(on&&rang)m.color.multiplyScalar(5);m.metalness=on?.9:0;m.roughness=on?.3:rang?.42:.8;m.envMapIntensity=on?2:rang?.8:.5}O.shiny(on)}
   ancien.ancien.forEach(o=>CR.remove(o));CR.add(G);if(!TV){CR.visible=true;try{renderer.compile(scene,cam)}catch(e){}CR.visible=false}
   acteurs[rang]={shiny,brille:O.brille,body,head,arms,solve,expr,neuf:true,G};prend(releve());modele=1;if(TV)chauffe()}
-const ancien=crou,releve=()=>S.round-(sp?1:0);
+const ancien=crou,releve=()=>tire(S.round-(sp?1:0));
 if(!renderer.faux&&renderer.capabilities.floatVertexTextures&&window.fetch)['croupier','croupiere'].forEach((n,i)=>fetch(BASE+'modeles/'+n+(TV?'-tv':'')+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{(function pose(){if(spinning)setTimeout(pose,1000);else try{croupierBlender(b,i)}catch(e){if(!modele)modele=-1}})()}).catch(()=>{if(!modele)modele=-1}));else modele=-1;
 const ease=(t,a,b)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*(3-2*k)};
 const hR=new THREE.Vector3(),hL=new THREE.Vector3(),hG=new THREE.Vector3(),poleR=new THREE.Vector3(),poleL=new THREE.Vector3(),vT=new THREE.Vector3();
@@ -658,7 +660,7 @@ function place(s){
   const v=S.value===VERRE;if(v&&verres(p.id)){say('Un seul verre par tour');tone(180,.15,'sine',.15);return}
   if(!v&&free<=0){say(`Maximum atteint : ${gg(S.max)} par tour`);tone(180,.15,'sine',.15);return}
   const amt=v?1:Math.min(S.value,free),dit=v?vv(1):gg(amt);
-  if(CLIENT){if(act2('bet',{id:s.id,amt,v:v?1:0})){sChip();say(`${dit} sur ${s.name}`)}return}
+  if(CLIENT){if(act2('bet',{id:s.id,amt,v:v?1:0})){sChip();say(`${dit} sur ${s.name}${S.cote?' '+fois(mult(s)):''}`)}return}
   if(!bet(p,s,amt,v))return;
   clearMarker();fall={key:s.id+'|'+p.id+(v?'|v':''),t:performance.now()};sChip();save();render();say(`${p.name} mise ${dit} : ${s.name}`)}
 const hint=()=>TV?S.players.some(p=>!p.away)?'Faites vos jeux':'Scanne le QR code pour rejoindre la table':CLIENT?clientHint():!S.players.length?'Scanne le QR code pour rejoindre la table':S.bets.length?'Faites vos jeux':'Choisis un joueur, ses gorgées, puis touche le tapis';
@@ -696,7 +698,7 @@ const bar=$('#bar');
 JETONS.forEach(v=>{const b=document.createElement('button');b.className='val';b.dataset.v=v;b.setAttribute('aria-label','Miser '+(v===VERRE?vv(1):gg(v)));b.onclick=()=>{S.value=v;sChip();save();render()};bar.appendChild(b)});
 const drawVals=()=>document.querySelectorAll('.val').forEach((b,i)=>b.replaceChildren(chipTop(player(S.active)?.color||'#7a6a4a',JETONS[i])));
 // rappel des multiplicateurs, sous le tapis du téléphone et en haut de la télé
-function cotes(){cotes.m=S.cote;const c=$('#cotes');c.hidden=!S.cote;c.innerHTML=[[losange(1)+losange(0),1,'18 chances'],['<s class="g">1-12</s>',2,'12 chances'],[[1,2,3,4,6].map(plan).join(' '),PLAFOND,'1 à 6 chances']].map(([d,n,q])=>`<span>${d}<b>${fois(n*S.cote)}<small>${q}<br>sur 37</small></b></span>`).join('')+'<em>Gagné, tu donnes. Perdu, tu bois.</em>';drawMat()}
+function cotes(){cotes.m=S.cote;const c=$('#cotes');c.hidden=!S.cote;c.innerHTML=[[losange(1)+losange(0),18],['<s class="g">1-12</s>',12],...[6,4,3,2,1].map(n=>[plan(n),n])].map(([d,n])=>`<span>${d}<b>${fois(RAPPORT[n]*S.cote)}<small>${n} chance${n>1?'s':''}<br>sur 37</small></b></span>`).join('')+'<em>Gagné, tu donnes. Perdu, tu bois.</em>';drawMat()}
 function act(t,fn,id){const b=document.createElement('button');b.className='act';b.textContent=t;b.onclick=fn;b.id=id;bar.appendChild(b);return b}
 act('Annuler',()=>{if(CLIENT){if(canPlay())act2('undo');return}undo(S.active);save();render()},'undo');
 if(CLIENT)act('Remettre',()=>{if(canPlay()&&act2('rebet'))sChip()},'rebet');
@@ -751,7 +753,7 @@ function spin(){
   try{navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}
   const n=forced??random37();forced=null;const D=Math.PI*2*(9+Math.random()*2);S.round++;net.phase='spin';net.n=n;net.D=D;save();push(true);startSpin(n,D)}
 function startSpin(n,D){
-  spinning=true;down=false;highlight(null);clearMarker();$('#hud').hidden=!CLIENT;document.body.classList.toggle('roule',!!CLIENT);mode='wheel';idle=0;winPocket.live=false;winPocket.material.opacity=0;const dec=TV?1.3:0,intro=INTRO?(CIN.contact-dec)*1000:0;prend(S.round-1);if(intro){mode=TV?'bet':'crou';if(!TV)shot=null;cinema(true);light(WX,5.2);setTimeout(rollStart,intro)}else rollStart();
+  spinning=true;down=false;highlight(null);clearMarker();$('#hud').hidden=!CLIENT;document.body.classList.toggle('roule',!!CLIENT);mode='wheel';idle=0;winPocket.live=false;winPocket.material.opacity=0;const dec=TV?1.3:0,intro=INTRO?(CIN.contact-dec)*1000:0;prend(tire(S.round-1));if(intro){mode=TV?'bet':'crou';if(!TV)shot=null;cinema(true);light(WX,5.2);setTimeout(rollStart,intro)}else rollStart();
   if(TV){finesse();listeTV()}
   sp={n,intro,dec,quand:performance.now()/1000,t0:performance.now()+intro,dur:TEST?+Q.get('duree')||.4:11,rot0:rot,D,pk:null}}
 // position exacte de la bille à l'instant k (0 à 1) : elle finit toujours dans la case tirée
@@ -764,12 +766,12 @@ const INTRO=!TEST||Q.has('intro');
 function spinStep(t){const o=sp;wake();
   if(o.intro){const ti=(t-o.t0+o.intro)/1000+o.dec,I=CIN.contact;if(!TV)front.intensity=2.6*(1-ease(ti,I+.5,I+1.3));if(!TV)rim.intensity=1.6*(1-ease(ti,I+.5,I+1.3));
     if(t<o.t0){rot=o.rot0;setRot();croupier(o,Math.max(0,ti));mode=TV?'bet':'crou';return}
-    if(ti<(TV?I+1.1:CIN.duree)){pose(o,(t-o.t0)/1000/o.dur);croupier(o,ti)}else if(CR.visible){cinema(false);prend(S.round)}}
+    if(ti<(TV?I+1.1:CIN.duree)){pose(o,(t-o.t0)/1000/o.dur);croupier(o,ti)}else if(CR.visible){cinema(false);prend(tire(S.round))}}
   const k=Math.min(1,(t-o.t0)/1000/o.dur),a=pose(o,k);
   if(k>.08&&!o.lit){o.lit=1;light(WX,3.7)}
   mode=k>.63?'close':o.intro&&(t-o.t0)<(TV?250:700)?TV?'bet':'crou':'wheel';rollSet(k<.6?1-k*.8:Math.max(0,(.78-k)*2.4));
   const pk=Math.floor((a-rot)/STEP);if(k>.7&&k<.93&&pk!==o.pk){sTick(.22)}o.pk=pk;
-  if(k>=1){cinema(false);crou.shiny(false);prend(S.round);sp=null;idle=W1;rollStop();settle(o.n)}}
+  if(k>=1){cinema(false);crou.shiny(false);prend(tire(S.round));sp=null;idle=W1;rollStop();settle(o.n)}}
 function settle(n){
   const tot={};S.bets.forEach(b=>{const p=player(b.pid);if(!p)return;const t=tot[p.id]=tot[p.id]||{p,l:[0,0,0,0],m:[[],[]]},g=b.nums.includes(n);t.m[g?0:1].push(b);t.l[(b.v?2:0)+(g?0:1)]+=prix(b,g)});motifs[S.round]={};delete motifs[S.round-9];Object.values(tot).forEach(t=>{t.l=donne(t.l);motifs[S.round][t.p.id]=t.m=[pourquoi(t.m[0],true),pourquoi(t.m[1],false)]});
   S.last=[...S.last.filter(b=>!S.bets.some(q=>q.pid===b.pid)),...S.bets.map(b=>({...b}))];S.bets=[];S.hist.unshift(n);S.hist.length=Math.min(S.hist.length,20);net.phase='result';net.fin=performance.now()+ATTENTE+(TEST?0:1300);
@@ -908,7 +910,7 @@ chargeRoue();fit();dress();if(TV){chauffe();cinema(true)}requestAnimationFrame(l
 if(CLIENT){connect(CLIENT);if(!me.name)askName()}else if(TV){if(!S.code){S.code=rid(6);save()}connect(S.code);$('#tvu').textContent=lien().replace(/^https?:\/\//,'');dessineQR($('#tvq'),lien()).catch(()=>{});musique()}else if(WEB&&!TEST&&!S.players.length)openInvite();else if(WEB&&S.code)connect(S.code);
 Promise.all([document.fonts.load('40px "Yeseva One"','0à'),document.fonts.load('800 40px "Alegreya Sans"','0'),document.fonts.load('500 16px "Alegreya Sans"','a'),imagesPretes]).then(dress).catch(()=>{});
 window.ROULETTE_PRET=1;
-if(TEST)window.__t={prend,lance:()=>spin(),modeles:()=>modele&&roue,labo:()=>({renderer,scene,cam,sun,front,rim,CR,decor,crou,THREE}),dessin:()=>[renderer.info?.render.triangles,renderer.info?.render.calls],mus:()=>mus&&[mus.volume,mus.paused],LV:()=>LV,cine:(ti,sh)=>{$('#hud').hidden=true;cinema(true);light(WX,5.2);const o={n:17,dur:11,rot0:.6,D:sh?62:62.000001};rot=o.rot0;setRot();if(ti>CIN.contact)pose(o,(ti-CIN.contact)/11);croupier(o,ti);front.intensity=2.6;rim.intensity=1.6;mode='crou';moveCam(1);wake(1500)},push,render,net,T,VALID,get S(){return S},force:n=>forced=n,spotAt,room,fps:()=>fps,ready:()=>document.fonts.check('40px "Yeseva One"'),
+if(TEST)window.__t={prend,tire,acteur:()=>acteurs.indexOf(crou),lance:()=>spin(),modeles:()=>modele&&roue,labo:()=>({renderer,scene,cam,sun,front,rim,CR,decor,crou,THREE}),dessin:()=>[renderer.info?.render.triangles,renderer.info?.render.calls],mus:()=>mus&&[mus.volume,mus.paused],LV:()=>LV,cine:(ti,sh)=>{$('#hud').hidden=true;cinema(true);light(WX,5.2);const o={n:17,dur:11,rot0:.6,D:sh?62:62.000001};rot=o.rot0;setRot();if(ti>CIN.contact)pose(o,(ti-CIN.contact)/11);croupier(o,ti);front.intensity=2.6;rim.intensity=1.6;mode='crou';moveCam(1);wake(1500)},push,render,net,T,VALID,get S(){return S},force:n=>forced=n,spotAt,room,fps:()=>fps,ready:()=>document.fonts.check('40px "Yeseva One"'),
   cells,xy:(x,y)=>{v3.set(wx(x),0,wz(y)).project(cam);return[(v3.x+1)/2*VW(),(1-v3.y)/2*innerHeight]},
   shot:(n,k,m)=>{$('#hud').hidden=true;light(WX,3.7);pose({n,dur:11,rot0:.6,D:62},k);mode=m;moveCam(1);wake(800)},
   ballOk:n=>{const o={n,dur:11,rot0:Math.random()*6,D:60+Math.random()*9};pose(o,1);const b=ball.position,a=Math.atan2(b.x,-b.z)-rot;return ORDER[((Math.round(a/STEP)%37)+37)%37]===n}};
