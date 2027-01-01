@@ -21,14 +21,16 @@ await wait(T,'__t.S.players.length===4');for(const p of G)await wait(p,'__t.S.ac
 const tap=(p,k)=>p.evaluate(k=>{const q=__t.cells[k],[x,y]=__t.xy(q.x+q.w/2,q.y+q.h/2);for(const e of['pointerdown','pointerup'])document.querySelector('#gl').dispatchEvent(new PointerEvent(e,{clientX:x,clientY:y,pointerId:1,pointerType:'touch'}))},k);
 const val=(p,v)=>p.evaluate(v=>document.querySelector('.val[data-v="'+v+'"]').click(),v);
 
-const res=p=>p.evaluate(()=>[...document.querySelectorAll('.res')].map(d=>d.children[1].textContent+' '+[...d.querySelectorAll('.bilan b')].map(b=>b.textContent).join(' + ')).join(' | '));
+const res=p=>p.evaluate(()=>[...document.querySelectorAll('.res')].map(d=>d.children[1].textContent+' '+[...d.querySelectorAll('.bilan b')].map(b=>b.getAttribute('aria-label')).join(' + ')).join(' | '));
 const go=async n=>{await T.waitForTimeout(1500);await T.screenshot({path:'m1.png'});await G[0].screenshot({path:'m2.png'});await T.evaluate(n=>__t.force(n),n);await T.click('#spin');for(const p of [T,...G])await wait(p,"!document.querySelector('#side').hidden");await T.waitForTimeout(700)};
 await val(G[0],1);await tap(G[0],'n32');await val(G[0],2);await tap(G[0],'s3');           // 1 sur le 32, 2 sur noir
 await val(G[1],3);await tap(G[1],'s2');await tap(G[1],'s2');                                // 3 puis 3 : plafonné à 5
 await val(G[2],2);await tap(G[2],'dz2');await val(G[2],'v');await tap(G[2],'s3');await tap(G[2],'s3');await val(G[1],'v');await tap(G[1],'n33'); // un seul verre par tour, même en insistant
-await go(33);console.log('33 noir. Attendu : Zoé donne 4 gorgées + 1 verre, Anthony donne 2 + boit 1, Marius donne 5 verres + boit 5 gorgées\n ->',await res(T));console.log('   téléphone Anthony :',await res(G[0]));
+await go(33);console.log('33 noir. Attendu : Marius donne 5 verres (plafond) + boit 5 gorgées, Zoé donne 2 gorgées + 1 verre, Anthony donne 1 + boit 1\n ->',await res(T));console.log('   téléphone Anthony :',await res(G[0]));
 await T.screenshot({path:'m3.png'});await G[0].screenshot({path:'m4.png'});await T.click('#next');for(const p of G)await wait(p,"document.querySelector('#side').hidden&&!__t.net.busy&&!__t.S.bets.length");
 console.log('mises remises à zéro partout');
-await T.evaluate(()=>{__t.S.multi=false;__t.push(true)});await T.waitForTimeout(800);await val(G[0],1);await tap(G[0],'n32');await G[1].click('#rebet');
+await T.evaluate(()=>{__t.S.cote=0;__t.push(true)});await T.waitForTimeout(800);await val(G[0],1);await tap(G[0],'n32');await G[1].click('#rebet');
 await go(32);console.log('sans multiplicateur, 32 rouge. Attendu : Anthony donne 1, Marius donne 5 + boit 1 verre\n ->',await res(T));
-console.log('erreurs',errs);process.exit()})().catch(e=>{console.log('ÉCHEC',e.message,errs);process.exit(1)});
+await T.click('#next');for(const p of G)await wait(p,"document.querySelector('#side').hidden&&!__t.net.busy&&!__t.S.bets.length");await T.evaluate(()=>{__t.S.cote=1;__t.push(true)});await wait(G[1],'__t.S.cote===1');await val(G[0],2);await tap(G[0],'n32');await val(G[1],3);await tap(G[1],'dz2');
+await go(32);console.log('vrais multiplicateurs, 32 rouge. Attendu : Anthony donne 70, Marius donne 6\n ->',await res(T));
+console.log('erreurs',errs);process.exit()})().catch(e=>{console.log('ÉCHEC',e.message);process.exit(1)});

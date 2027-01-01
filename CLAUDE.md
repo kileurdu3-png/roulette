@@ -11,7 +11,7 @@ Projet en français. Les deux personnes qui y travaillent ne codent pas : répon
 - `index.html`, `tv/` : fichiers GÉNÉRÉS, ne pas les modifier à la main.
 - `source/build.py` : la vraie source (page, style, jeu).
 - `source/tv.js` : version pour anciennes télés Samsung. `source/musique.py` : la musique.
-- `source/gorgees.js`, `chrono.js`, `tele.js`, `recap.js`, `endurance.js` : tests Playwright (`recap.js` : robot, 15 secondes de résultat, bouton Gorgées ; `endurance.js` : une vingtaine de tours d'affilée).
+- `source/gorgees.js`, `chrono.js`, `tele.js`, `recap.js`, `endurance.js` : tests Playwright (`recap.js` : robot, 15 secondes de résultat, bouton Gorgées ; `endurance.js` : une vingtaine de tours d'affilée ; `mises.js` : photos de la liste des mises sur la télé, de 3 à 20 joueurs).
 - `source/banc.js`, `anim.js` : temps de dessin de la page télé sur une carte graphique très lente (après `node tv.js`, avec `CHROME=<navigateur>`).
 - `modeles/croupier.bin` : le croupier, fichier GÉNÉRÉ par Blender depuis `source/modeles/croupier.py`. S'il ne se charge pas, le jeu garde l'ancien croupier.
 - `source/photo.js` : photos du croupier et de la table dans `source/photos/`, pour comparer avant et après.
@@ -25,7 +25,7 @@ Projet en français. Les deux personnes qui y travaillent ne codent pas : répon
 
 ## À savoir
 - Pas de maître de la soirée : le croupier est un robot. 20 secondes pour miser (10 dès que tous ont misé), la roue part, le résultat reste 15 secondes, puis le tour suivant s'ouvre tout seul. Aucun joueur ne peut lancer, couper ou mettre en pause ; les réglages sont ouverts à tous.
-- Mises : des gorgées (5 au plus par tour) ou un verre cul sec (1 par tour). Gagné, on donne la mise multipliée selon la case : ×1 couleur, pair, moitié ; ×2 douzaine, colonne ; ×3 sixain, carré, transversale ; ×4 cheval ; ×5 numéro seul. Perdu, on boit sa mise, sans multiplicateur. Les deux se coupent dans les réglages.
+- Mises : des gorgées (5 au plus par tour) ou un verre cul sec (1 par tour). Gagné, on donne la mise multipliée par le vrai rapport de la roulette (1 couleur, pair, moitié ; 2 douzaine, colonne ; 5 sixain ; 8 carré ; 11 transversale ; 17 cheval ; 35 numéro seul), divisé par deux par défaut (réglage Sans, Moitié, Vrais), arrondi au-dessus, 5 verres au plus. Perdu, on boit sa mise, sans multiplicateur. Les deux se coupent dans les réglages.
 - Version au format aaaammjj.hhmm, en bas à gauche de la télé et en bas des réglages : date de la fabrication.
 - Télé lente : matières simples hors métaux (`simple()`), tout est préparé au démarrage (`chauffe()`), et l'image devient moins fine tant que l'animation n'est pas fluide (`FIN`, `mesure()`).
 - La table (télé) fait autorité ; les téléphones s'y connectent par des relais MQTT publics.

@@ -48,6 +48,8 @@ button:active{background:#d8b26a;color:#1a1006}
 .res u{width:16px;height:16px;border-radius:50%;background:var(--c);border:2px dashed #fff;flex:none}
 .res span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .res small{display:block;font-size:14px;line-height:15px;color:#cdbf9f}
+.ds{display:inline-block;vertical-align:-.16em;overflow:visible}.bilan .ds{margin:0 .12em 0 .18em}
+s{text-decoration:none;display:inline-block;box-sizing:border-box;min-width:1.75em;padding:0 .3em;border-radius:.22em;border:1px solid #f1e4c4;color:#fff8e6;text-align:center;font-weight:800;line-height:1.45;background:#0b5a2b;font-feature-settings:'lnum'}s.r{background:#b3121f}s.n{background:#0b0908}
 .bilan b{display:block;text-align:right;font-weight:800;font-size:20px;line-height:25px;white-space:nowrap}
 #eau{color:#9fd8ff;font-weight:800;font-size:17px;margin-bottom:8px}
 .plus{color:#8df0a8}.moins{color:#ffa79c}
@@ -78,11 +80,11 @@ button:active{background:#d8b26a;color:#1a1006}
 .tours{display:flex;align-items:center;gap:8px}.tours h3{flex:1;text-align:center;margin:0!important}.tours button{width:46px;font-size:24px;line-height:1;padding:0!important}.tours button:disabled{opacity:.25}
 .tv #next:disabled{opacity:1;background:none;border:0;color:#ffe08a}
 .vol{display:flex;align-items:center;gap:12px}.vol input{flex:1;padding:0!important;accent-color:#d8b26a;height:34px}
-#cotes{display:none;position:absolute;left:6px;right:6px;justify-content:space-between;font-size:14px;color:#f1e4c4;text-shadow:0 1px 3px #000;white-space:nowrap}#cotes b{color:#ffd98a;font-weight:800}
-.portrait #cotes{display:flex;bottom:132px;padding:0 4px}.roule #cotes{display:none}
+#cotes{display:none;position:absolute;left:6px;right:6px;justify-content:space-between;font-size:14px;line-height:16px;text-align:center;color:#f1e4c4;text-shadow:0 1px 3px #000;white-space:nowrap}#cotes b{color:#ffd98a;font-weight:800}
+.portrait #cotes{display:flex;bottom:126px;padding:0 2px}.portrait #cotes b{display:block;font-size:17px;line-height:18px}.portrait #cotes s{font-size:12px;line-height:16px}.roule #cotes{display:none}
 .ver{font-size:13px;color:#a79a7e;text-align:center}
 /*TV*/
-.tv #cotes{display:block;top:76px;left:12px;right:12px;font-size:25px;text-align:center}.tv #cotes span{margin:0 14px}
+.tv #cotes{display:block;top:76px;left:4px;right:4px;font-size:27px;line-height:34px}.tv #cotes span{margin:0 20px}.tv #cotes b{margin-left:9px}.tv #cotes .ds+.ds{margin-left:3px}.tv #cotes s{font-size:20px}
 #ver{position:fixed;left:14px;bottom:8px;font-size:24px;color:#ecd9a8;text-shadow:0 1px 3px #000}
 .tv #gl,.tv #shade,.tv #fx{right:auto;width:74%}
 .tv #players,.tv #bar,.tv #full,.tv #snd,.tv #inv,.tv #gor{display:none!important}
@@ -94,10 +96,11 @@ button:active{background:#d8b26a;color:#1a1006}
 #tvu{font-size:.8vw;margin-top:.8vh;color:#cdbf9f}
 #tvb{position:absolute;left:0;right:0;top:46vh;bottom:0;border-top:1px solid rgba(216,178,106,.4)}
 #tvl{padding:1.4vh 1.1vw;font-size:1.5vw}
-.tvp{height:5.6vh;line-height:5.6vh;text-align:left;position:relative;padding:0 8vw 0 2.6vw;border-bottom:1px solid rgba(216,178,106,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tvp u{position:absolute;left:.2vw;top:1.5vh;width:2.6vh;height:2.6vh;border-radius:50%}
-.tvp b{font-weight:800}.tvp i{position:absolute;right:.3vw;top:0;font-style:normal;font-size:1.25vw;color:#a79a7e}.tvp.pret i{color:#ffe08a;font-weight:800}
-#tvl.deux .tvp{float:left;width:48%;margin-right:2%;padding:0 2.6vw 0 1.3vw}#tvl.deux .tvp u{width:1.6vh;height:1.6vh;top:50%;margin-top:-.8vh}#tvl.deux .tvp i{font-size:1.05vw;right:0}
+.tvp{text-align:left;position:relative;padding:.8vh 0 .5vh 2.3vw;border-bottom:1px solid rgba(216,178,106,.18);font-size:1.3vw;line-height:1.22;color:#b9ab8c;overflow:hidden}
+.tvp u{position:absolute;left:.1vw;top:1.15vh;width:2.4vh;height:2.4vh;border-radius:50%}
+.tvp b{font-weight:800;color:#f1e4c4;font-size:1.4vw}.tvp i,.tvp em{font-style:normal}.tvp i{color:#a79a7e;margin-left:.6vw}.tvp em{display:inline-block;white-space:nowrap;margin:0 .45vw .3vh 0;font-size:1.25vw}.tvp s+s{margin-left:-1px}.tvp .ds{margin-left:.15em}.tvp s .ds{margin:0}
+#tvl.serre .tvp{padding-top:.45vh;padding-bottom:.2vh;line-height:1.1}#tvl.serre .tvp em{font-size:1.02vw}#tvl.serre .tvp b{font-size:1.2vw}#tvl.serre .tvp u{top:.6vh}
+#tvl.deux .tvp{float:left;width:48%;margin-right:2%;padding:.3vh 0 0 1.5vw;line-height:2.1vh;box-sizing:border-box}#tvl.deux .tvp b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.1vw}#tvl.deux .tvp i{display:block;margin:0 -1vw 0 0}#tvl.deux .tvp em{font-size:.84vw;margin:0 .25vw .3vh 0}#tvl.deux .tvp s{line-height:1.25;min-width:1.5em;padding:0 .2em}#tvl.deux .tvp u{width:1.9vh;height:1.9vh;top:.45vh}
 .tv.tvres #tvb{top:0;border-top:0}
 .tv .foule .res{float:left;width:100%;padding:0;gap:0}.tv .foule.deux .res{width:48%;margin-right:2%;display:block}
 .tv .foule .res .bilan{display:flex;flex:none;gap:.8vw}.tv .foule .res .bilan b{line-height:inherit;font-size:1.35vw}
@@ -139,4 +142,4 @@ button:active{background:#d8b26a;color:#1a1006}
 <div id="rot">Tourne ton téléphone à l'horizontale<br>pour ouvrir la table.</div>
 <div id="attente" style="position:fixed;left:0;bottom:0;padding:20px;font-size:20px">Chargement de la table…</div>
 <script>window.onerror=function(m,u,l){var a=document.getElementById('attente');if(a)a.textContent='Cette télé ne peut pas afficher le jeu ('+m+')'}</script>
-<script src="app.js?1798761774430"></script><script>if(window.ROULETTE_PRET){var a=document.getElementById('attente');a.parentNode.removeChild(a)}</script></body></html>
+<script src="app.js?1798763036258"></script><script>if(window.ROULETTE_PRET){var a=document.getElementById('attente');a.parentNode.removeChild(a)}</script></body></html>
