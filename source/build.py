@@ -91,7 +91,7 @@ s.r{border-image:url(@SYM:caser@) 32 fill}s.n{border-image:url(@SYM:casen@) 32 f
 #cotes small{display:block;font-size:.62em;line-height:1.1;font-weight:500;color:#f1e4c4}
 .ver{font-size:13px;color:#a79a7e;text-align:center}
 /*TV*/
-.tv #cotes{display:block;top:74px;left:38%;right:14px;padding:5px 2px 7px;font-size:25px;line-height:1;white-space:normal;text-align:center;background:rgba(22,7,6,.76);border:1px solid rgba(216,178,106,.45);border-radius:14px}.tv #cotes>span{display:inline-block;margin:4px 11px;white-space:nowrap}.tv #cotes b{display:inline-block;vertical-align:middle;margin-left:8px;text-align:left;font-size:27px}.tv #cotes .ds+.ds{margin-left:3px}.tv #cotes s{font-size:22px}.hors{margin:8px 4px 2px;text-align:left;font-size:17px;line-height:21px;color:#cdbf9f}.tv .hors{margin:.9vh 0 0;font-size:1.25vw;line-height:2.5vh}.tv .foule .hors{margin-top:.4vh;font-size:1vw;line-height:2vh}.tv #cotes em{display:block;font-style:normal;font-weight:700;font-size:24px;margin:5px 0 4px}
+.tv #cotes{display:block;top:74px;left:38%;right:14px;padding:5px 2px 7px;font-size:25px;line-height:1;white-space:normal;text-align:center;background:rgba(22,7,6,.76);border:1px solid rgba(216,178,106,.45);border-radius:14px}.tv #cotes>span{display:inline-block;margin:4px 11px;white-space:nowrap}.tv #cotes b{display:inline-block;vertical-align:middle;margin-left:8px;text-align:left;font-size:27px}.tv #cotes .ds+.ds{margin-left:3px}.tv #cotes s{font-size:22px}.hors{margin:8px 4px 2px;text-align:left;font-size:17px;line-height:21px;color:#cdbf9f}.tv .hors{margin:.9vh 0 0;font-size:1.25vw;line-height:2.5vh}.tv .foule .hors{margin-top:.4vh;font-size:1vw;line-height:2vh}.tv #cotes em{display:block;font-style:normal;font-weight:700;font-size:23px;margin:4px 0 3px}#cotes .oui{color:#8fe0a8}#cotes .non{color:#ffab9f}
 #ver{position:fixed;left:14px;bottom:8px;font-size:24px;color:#ecd9a8;text-shadow:0 1px 3px #000}
 .tv #gl,.tv #shade,.tv #fx{right:auto;width:74%}
 .tv #players,.tv #bar,.tv #full,.tv #snd,.tv #inv,.tv #gor{display:none!important}
@@ -165,11 +165,11 @@ const col=n=>n===0?'g':RED.has(n)?'r':'n', HEX={r:'#8e0f20',n:'#0d0a09',g:'#0660
 const F='"Yeseva One",Georgia,serif', FS='"Alegreya Sans",sans-serif', STEP=Math.PI*2/37;
 
 /* ---------- partie et jetons ---------- */
-let S={players:[],active:0,value:1,bets:[],last:[],hist:[],nextId:1,sound:!CLIENT,max:5,cote:1,verre:true,vm:35,ve:80,round:0,tours:[],tot:{}};
+let S={players:[],active:0,value:1,bets:[],last:[],hist:[],nextId:1,sound:!CLIENT,max:2,cote:1,verre:true,vm:35,ve:80,round:0,tours:[],tot:{}};
 if(!CLIENT)try{const s=JSON.parse(localStorage.getItem((TV?'roulette-tv':'roulette2')));if(s&&Array.isArray(s.players))S=Object.assign(S,s)}catch(e){}
 const save=()=>{if(CLIENT)return;push();try{localStorage.setItem((TV?'roulette-tv':'roulette2'),JSON.stringify(S))}catch(e){}};
 // on entre dans la partie seulement avec le QR code : sans téléphone, pas de place à table (et le joueur "k", ajouté par erreur, est retiré une fois)
-if(!CLIENT&&!TEST){S.players=S.players.filter(p=>p.cid&&(S.qr||p.name.trim().toLowerCase()!=='k'));S.qr=1;if(!S.vrais){S.cote=1;S.vrais=1} /* les soirées déjà commencées passent une fois aux vrais multiplicateurs */const reste=b=>S.players.some(p=>p.id===b.pid);S.bets=(S.bets||[]).filter(reste);S.last=(S.last||[]).filter(reste);if(!reste({pid:S.active}))S.active=S.players.length?S.players[0].id:0}
+if(!CLIENT&&!TEST){S.players=S.players.filter(p=>p.cid&&(S.qr||p.name.trim().toLowerCase()!=='k'));S.qr=1;if(!S.vrais){S.cote=1;S.vrais=1}if(!S.equil){S.max=2;S.equil=1} /* les soirées déjà commencées passent une fois aux vrais multiplicateurs */const reste=b=>S.players.some(p=>p.id===b.pid);S.bets=(S.bets||[]).filter(reste);S.last=(S.last||[]).filter(reste);if(!reste({pid:S.active}))S.active=S.players.length?S.players[0].id:0}
 const player=id=>S.players.find(p=>p.id===id);
 const staked=id=>S.bets.filter(b=>b.pid===id&&!b.v).reduce((a,b)=>a+b.amt,0), verres=id=>S.bets.filter(b=>b.pid===id&&b.v).length, joue=id=>S.bets.some(b=>b.pid===id);
 S.players.forEach(p=>{p.chips=p.bought=0});
@@ -180,7 +180,7 @@ function bet(p,b,amt,v){if(v){if(!S.verre||verres(p.id))return false;S.bets.push
   amt=Math.floor(amt);if(!(amt>0)||amt>room(p))return false;S.bets.push({pid:p.id,id:b.id,nums:b.nums,pay:b.pay,x:b.x,y:b.y,amt});return true}
 const net={conns:[],seen:new Set(),vu:{},t0:Date.now(),v:0,last:0,phase:'bet',n:0,D:60,timer:0};
 // ce que rapporte une mise gagnée : les vrais rapports de la roulette (35 pour un numéro, 17, 11, 8, 5, 2, puis 1), entiers ou de moitié ; 0 = sans multiplicateur
-const RAPPORT={1:5,2:4,3:3.5,4:3,6:2.5,12:2,18:1} /* numéros couverts : multiplicateur, du plus risqué au plus sûr */, mult=b=>S.cote?RAPPORT[b.nums.length]*S.cote:1, prix=(b,g)=>b.amt*(g||!b.v?mult(b):1) /* perdu : les gorgées sont multipliées aussi, un verre reste un verre */, fois=n=>'×'+(''+n).replace('.',','), VMAX=5, donne=l=>[Math.ceil(l[0]),Math.ceil(l[1]),Math.min(VMAX,Math.ceil(l[2])),l[3]];
+const RAPPORT={1:5,2:4,3:3.5,4:3,6:2.5,12:2,18:1} /* numéros couverts : multiplicateur, du plus risqué au plus sûr */, mult=b=>S.cote?RAPPORT[b.nums.length]*S.cote:1, perte=b=>S.cote?(b.nums.length>6?1:2)*S.cote:1, prix=(b,g)=>b.amt*(g?mult(b):b.v?1:perte(b)) /* perdu : on boit sa mise, doublée de 1 à 6 numéros ; un verre reste un verre */, fois=n=>'×'+(''+n).replace('.',','), VMAX=5, donne=l=>[Math.ceil(l[0]),Math.ceil(l[1]),Math.min(VMAX,Math.ceil(l[2])),l[3]];
 let spinning=false, forced=null, marker=null;
 
 /* ---------- son ---------- */
@@ -649,7 +649,7 @@ document.addEventListener('contextmenu',e=>{if(doigt&&e.target.tagName!=='INPUT'
 /* ---------- toucher le tapis ---------- */
 const ray=new THREE.Raycaster(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),gl=$('#gl');
 function at(e){ray.setFromCamera(new THREE.Vector2(e.clientX/VW()*2-1,1-e.clientY/innerHeight*2),cam);const h=ray.ray.intersectPlane(floor,v3);return h?spotAt(h.x*100+MW/2,h.z*100+MH/2):null}
-let down=false,hlT;const describe=s=>{const v=S.value===VERRE,n=Math.min(v?VMAX:999,Math.ceil((v?1:S.value)*mult(s)));return s.name+(S.cote?' '+fois(mult(s)):'')+' : '+(v?'gagné, '+(CLIENT?'tu donnes ':'donne ')+qte(0,n)+' ; perdu, '+(CLIENT?'tu en bois 1':'en boit 1'):(CLIENT?'tu donnes ou tu bois ':'donne ou boit ')+qte(n,0))}, say=t=>$('#label').textContent=t;
+let down=false,hlT;const describe=s=>{const v=S.value===VERRE,n=Math.min(v?VMAX:999,Math.ceil((v?1:S.value)*mult(s)));return s.name+(S.cote?' '+fois(mult(s)):'')+' : '+(CLIENT?'tu donnes ':'donne ')+qte(v?0:n,v?n:0)+(CLIENT?' ou tu en bois ':' ou en boit ')+(v?1:Math.ceil(S.value*perte(s)))}, say=t=>$('#label').textContent=t;
 gl.addEventListener('pointerdown',e=>{if(spinning)return;down=true;clearTimeout(hlT);try{gl.setPointerCapture(e.pointerId)}catch(_){}const s=at(e);highlight(s);if(s)say(describe(s))});
 gl.addEventListener('pointermove',e=>{if(spinning||(!down&&e.pointerType!=='mouse'))return;const s=at(e);highlight(s);if(s)say(describe(s))});
 gl.addEventListener('pointerup',e=>{if(!down)return;down=false;if(spinning)return;const s=at(e);if(s)place(s);hlT=setTimeout(()=>highlight(null),450)});
@@ -679,7 +679,7 @@ function render(){
   listeTV();suite();if(!$('#modal').hidden)listeGorgees();
   renderChips();
   $('#hist').innerHTML=S.hist.slice(0,10).map(n=>`<em class="${col(n)}">${n}</em>`).join('');
-  if(!S.verre&&S.value===VERRE)S.value=1;document.querySelectorAll('.val').forEach(b=>{b.classList.toggle('on',b.dataset.v===''+S.value);b.hidden=b.dataset.v===VERRE&&!S.verre});if(cotes.m!==S.cote)cotes();if(drawVals.c!==S.active){drawVals.c=S.active;drawVals()}say(hint())}
+  if(!S.verre&&S.value===VERRE||S.value!==VERRE&&S.value>S.max)S.value=1;document.querySelectorAll('.val').forEach(b=>{b.classList.toggle('on',b.dataset.v===''+S.value);b.hidden=b.dataset.v===VERRE?!S.verre:+b.dataset.v>S.max});if(cotes.m!==S.cote)cotes();if(drawVals.c!==S.active){drawVals.c=S.active;drawVals()}say(hint())}
 if(TV){const d=document.createElement('div');d.id='tv';d.innerHTML='<div id="tvt" class="y">Scanne pour jouer</div><div id="tvq"></div><div id="tvu"></div><div id="tvb"><div id="tvl"></div></div>';document.body.appendChild(d);$('#tvb').appendChild($('#side'));const v=document.createElement('div');v.id='ver';v.textContent=VERSION;document.body.appendChild(v)}
 // des dessins plutôt que des mots : losanges, cases du tapis, goutte pour une gorgée, chope pour un verre
 const dessine=(n,h,l)=>`<var class="ds y-${n}" style="height:${h}em;width:${l}em"></var>`,
@@ -699,7 +699,7 @@ const bar=$('#bar');
 JETONS.forEach(v=>{const b=document.createElement('button');b.className='val';b.dataset.v=v;b.setAttribute('aria-label','Miser '+(v===VERRE?vv(1):gg(v)));b.onclick=()=>{S.value=v;sChip();save();render()};bar.appendChild(b)});
 const drawVals=()=>document.querySelectorAll('.val').forEach((b,i)=>b.replaceChildren(chipTop(player(S.active)?.color||'#7a6a4a',JETONS[i])));
 // rappel des multiplicateurs, sous le tapis du téléphone et en haut de la télé
-function cotes(){cotes.m=S.cote;const c=$('#cotes');c.hidden=!S.cote;c.innerHTML=[[losange(1)+losange(0),18],['<s class="g">1-12</s>',12],...[6,4,3,2,1].map(n=>[plan(n),n])].map(([d,n])=>`<span>${d}<b>${fois(RAPPORT[n]*S.cote)}<small>${n} chance${n>1?'s':''}<br>sur 37</small></b></span>`).join('')+'<em>Gagné, tu donnes. Perdu, tu bois.</em>';drawMat()}
+function cotes(){cotes.m=S.cote;const c=$('#cotes');c.hidden=!S.cote;c.innerHTML=[[losange(1)+losange(0),18],['<s class="g">1-12</s>',12],...[6,4,3,2,1].map(n=>[plan(n),n])].map(([d,n])=>`<span>${d}<b>${fois(RAPPORT[n]*S.cote)}<small>${n} chance${n>1?'s':''}<br>sur 37</small></b></span>`).join('')+`<em class="oui">Gagné : tu donnes ${fois(S.cote)} à ${fois(5*S.cote)}</em><em class="non">Perdu : tu bois ${fois(S.cote)}, ou ${fois(2*S.cote)} de 1 à 6 numéros</em>`;drawMat()}
 function act(t,fn,id){const b=document.createElement('button');b.className='act';b.textContent=t;b.onclick=fn;b.id=id;bar.appendChild(b);return b}
 act('Annuler',()=>{if(CLIENT){if(canPlay())act2('undo');return}undo(S.active);save();render()},'undo');
 if(CLIENT)act('Remettre',()=>{if(canPlay()&&act2('rebet'))sChip()},'rebet');
@@ -715,7 +715,7 @@ function undo(pid){for(let i=S.bets.length-1;i>=0;i--)if(S.bets[i].pid===pid){S.
 function sure(b,fn){let ok=false;b.onclick=()=>{if(!ok){ok=true;b.textContent='Toucher encore pour confirmer';b.classList.add('on');return}fn()}}
 function openBank(){
   if(spinning)return;const p=CLIENT?null:player(S.active),regle=(k,v)=>{S[k]=v;if(CLIENT)act2('cmd',{a:'set',cle:k,v});else{if(k==='vm')musique();save()}};
-  modal(`<h2>Réglages</h2><label class="vol">Musique<input id="vm" type="range" min="0" max="100" step="5"></label><label class="vol">Effets<input id="ve" type="range" min="0" max="100" step="5"></label><p>Maximum de gorgées par joueur et par tour</p><div class="row" id="mx"></div><p>Multiplicateurs (×1 à ×5), pour ce qu’on donne et ce qu’on boit</p><div class="row" id="bo"></div><p>Jeton verre cul sec (1 par tour)</p><div class="row" id="vr"></div>${p?'<p id="st"></p><div class="row"><button id="clr">Reprendre ses mises</button><button id="del">Retirer ce joueur</button></div>':''}${CLIENT?'':'<button id="reset">Nouvelle soirée (tout effacer)</button>'}<button id="no">Fermer</button><p class="ver">Version ${VERSION}</p>`);
+  modal(`<h2>Réglages</h2><label class="vol">Musique<input id="vm" type="range" min="0" max="100" step="5"></label><label class="vol">Effets<input id="ve" type="range" min="0" max="100" step="5"></label><p>Maximum de gorgées par joueur et par tour</p><div class="row" id="mx"></div><p>Multiplicateurs (gagné ×1 à ×5, perdu ×1 ou ×2)</p><div class="row" id="bo"></div><p>Jeton verre cul sec (1 par tour)</p><div class="row" id="vr"></div>${p?'<p id="st"></p><div class="row"><button id="clr">Reprendre ses mises</button><button id="del">Retirer ce joueur</button></div>':''}${CLIENT?'':'<button id="reset">Nouvelle soirée (tout effacer)</button>'}<button id="no">Fermer</button><p class="ver">Version ${VERSION}</p>`);
   for(const k of['vm','ve']){const e=$('#'+k);e.value=S[k];e.oninput=()=>{S[k]=+e.value;if(!CLIENT)regle(k,S[k])};e.onchange=()=>{regle(k,+e.value);if(k==='ve'&&!CLIENT)sChip()}}
   const opt=(id,k,l)=>l.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=S[k]===v?'on':'';b.onclick=()=>{regle(k,v);render();openBank()};$(id).appendChild(b)});
   opt('#mx','max',[[1,'1'],[2,'2'],[3,'3'],[5,'5']]);opt('#bo','cote',[[0,'Sans'],[.5,'Moitié'],[1,'Entiers']]);opt('#vr','verre',[[true,'Avec'],[false,'Sans']]);
@@ -728,7 +728,7 @@ const line=(p,t,c='')=>{const d=document.createElement('div');d.className='res';
 // pourquoi : les mises sorties avec leur calcul (on donne), les mises perdues (on boit) ; gardé quelques tours pour le bouton Gorgées
 const motifs={};
 function pourquoi(B,gagne){if(!B.length)return'';const som=v=>B.reduce((a,b)=>a+(!b.v===!v?prix(b,gagne):0),0),a=som(0),v=som(1);
-  return`<i class="pq"><strong>${gagne?'Gagné':'Perdu'}</strong> ${B.map(b=>'<em>'+tuiles(b)+(b.v?'':' '+b.amt)+((gagne||!b.v)&&S.cote?' '+fois(mult(b)):'')+'</em>').join(' <q>+</q> ')}${gagne&&v>VMAX?` <small>${VMAX} verres au plus</small>`:a%1||v%1?' <small>arrondi au-dessus</small>':''}</i>`}
+  return`<i class="pq"><strong>${gagne?'Gagné':'Perdu'}</strong> ${B.map(b=>'<em>'+tuiles(b)+(b.v?'':' '+b.amt)+((gagne||!b.v)&&S.cote?' '+fois(gagne?mult(b):perte(b)):'')+'</em>').join(' <q>+</q> ')}${gagne&&v>VMAX?` <small>${VMAX} verres au plus</small>`:a%1||v%1?' <small>arrondi au-dessus</small>':''}</i>`}
 function bilan(x,l,moi,pq){for(const[m,g,v,c,i]of[[moi?'donnes ':'donne ',l[0],l[2],'plus',0],[moi?'bois ':'boit ',l[1],l[3],'moins',1]])if(g||v){const e=document.createElement('b');e.className=c;e.setAttribute('aria-label',m+qte(g,v));
   e.innerHTML=(pq?pq[i]:'')+'<i class="ef">'+m+(g?g+`<i class="mot">\u00a0gorgée${g>1?'s':''}</i>`+GOUTTE:'')+(v?(g?' + ':'')+v+CHOPE:'')+'</i>';x.appendChild(e)}if(pq)x.parentNode.classList.add('expl')}
 const poids=([d,b,v=0,w=0])=>(d+10*v)*100-b-10*w;
@@ -896,7 +896,7 @@ function apply(){
   const o=net.pending;if(!o||net.busy)return;
   S.players=o.p.map(a=>({id:+a[0],name:String(a[1]).slice(0,14),chips:+a[2],bought:+a[3],color:/^#[0-9a-f]{6}$/i.test(a[4])?a[4]:'#888888',cid:a[5],away:!!a[6]}));
   S.bets=o.b.filter(b=>VALID.has(b[1])).map(b=>{const q=VALID.get(b[1]);return{pid:+b[0],id:q.id,nums:q.nums,pay:q.pay,amt:+b[2],v:b[3]?1:0}});
-  S.hist=o.h.filter(n=>Number.isInteger(n)&&n>=0&&n<37);S.max=+o.max||5;S.cote=[0,.5,1].includes(o.ct)?o.ct:1;S.verre=o.vr!==0;if($('#modal').hidden){S.vm=+o.vm||0;S.ve=o.ve>=0?+o.ve:80}S.round=+o.r||0;
+  S.hist=o.h.filter(n=>Number.isInteger(n)&&n>=0&&n<37);S.max=+o.max||2;S.cote=[0,.5,1].includes(o.ct)?o.ct:1;S.verre=o.vr!==0;if($('#modal').hidden){S.vm=+o.vm||0;S.ve=o.ve>=0?+o.ve:80}S.round=+o.r||0;
   const nb=l=>(Array.isArray(l)?l:[]).filter(Array.isArray).map(a=>[0,1,2,3,4].map(i=>+a[i]||0));S.tours=(Array.isArray(o.g)?o.g:[]).filter(t=>Array.isArray(t)&&t[1]>=0&&t[1]<37).slice(0,8).map(t=>({k:+t[0]||0,n:Math.floor(t[1]),l:nb(t[2])}));S.tot={};nb(o.tt).forEach(a=>S.tot[a[0]]=a.slice(1));
   const m=S.players.find(p=>p.cid===me.cid);S.active=m?m.id:0;
   if(m)net.joined=true;else if(net.joined){net.joined=false;me.name='';askName()}
