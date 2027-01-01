@@ -165,11 +165,11 @@ const col=n=>n===0?'g':RED.has(n)?'r':'n', HEX={r:'#8e0f20',n:'#0d0a09',g:'#0660
 const F='"Yeseva One",Georgia,serif', FS='"Alegreya Sans",sans-serif', STEP=Math.PI*2/37;
 
 /* ---------- partie et jetons ---------- */
-let S={players:[],active:0,value:1,bets:[],last:[],hist:[],nextId:1,sound:!CLIENT,max:5,cote:.5,verre:true,vm:35,ve:80,round:0,tours:[],tot:{}};
+let S={players:[],active:0,value:1,bets:[],last:[],hist:[],nextId:1,sound:!CLIENT,max:5,cote:1,verre:true,vm:35,ve:80,round:0,tours:[],tot:{}};
 if(!CLIENT)try{const s=JSON.parse(localStorage.getItem((TV?'roulette-tv':'roulette2')));if(s&&Array.isArray(s.players))S=Object.assign(S,s)}catch(e){}
 const save=()=>{if(CLIENT)return;push();try{localStorage.setItem((TV?'roulette-tv':'roulette2'),JSON.stringify(S))}catch(e){}};
 // on entre dans la partie seulement avec le QR code : sans téléphone, pas de place à table (et le joueur "k", ajouté par erreur, est retiré une fois)
-if(!CLIENT&&!TEST){S.players=S.players.filter(p=>p.cid&&(S.qr||p.name.trim().toLowerCase()!=='k'));S.qr=1;const reste=b=>S.players.some(p=>p.id===b.pid);S.bets=(S.bets||[]).filter(reste);S.last=(S.last||[]).filter(reste);if(!reste({pid:S.active}))S.active=S.players.length?S.players[0].id:0}
+if(!CLIENT&&!TEST){S.players=S.players.filter(p=>p.cid&&(S.qr||p.name.trim().toLowerCase()!=='k'));S.qr=1;if(!S.vrais){S.cote=1;S.vrais=1} /* les soirées déjà commencées passent une fois aux vrais multiplicateurs */const reste=b=>S.players.some(p=>p.id===b.pid);S.bets=(S.bets||[]).filter(reste);S.last=(S.last||[]).filter(reste);if(!reste({pid:S.active}))S.active=S.players.length?S.players[0].id:0}
 const player=id=>S.players.find(p=>p.id===id);
 const staked=id=>S.bets.filter(b=>b.pid===id&&!b.v).reduce((a,b)=>a+b.amt,0), verres=id=>S.bets.filter(b=>b.pid===id&&b.v).length, joue=id=>S.bets.some(b=>b.pid===id);
 S.players.forEach(p=>{p.chips=p.bought=0});
@@ -326,12 +326,15 @@ function drawMat(){
       if(!c.out){g.strokeStyle='rgba(231,207,149,.38)';g.lineWidth=1;g.strokeRect(c.x+5,c.y+5,c.w-10,c.h-10)}
       g.strokeStyle='#efe0b8';g.lineWidth=2.4;g.strokeRect(c.x,c.y,c.w,c.h);
       g.save();g.translate(c.x+c.w/2,c.y+c.h/2);if(portrait)g.rotate(-Math.PI/2);
-      if(lo){const a=Math.min(54,lw*.46),b=Math.min(24,lh*.4);g.fillStyle=HEX[c.k];g.beginPath();g.moveTo(-a,0);g.lineTo(0,-b);g.lineTo(a,0);g.lineTo(0,b);g.closePath();g.fill();g.strokeStyle='#e7cf95';g.lineWidth=1.5;g.stroke()}
-      const mu=S.cote&&c.out&&c.w>200,dz=fois(2*S.cote);let dx=0,dy=2,f=c.out?(c.w<70?22:c.w>200?34:27):c.t==='0'?48:TV?44:36;
-      if(portrait){f=c.out?27:46;if(!c.out){dx=-lw*.15}else if(c.t==='2 à 1'){dx=lw*.12}}
-      else if(c.t==='0')dy=-14;else if(!c.out)dy=TV?-30:-16;else if(c.t==='2 à 1')dy=-12;
-      if(lo)f=portrait?25:22;if(S.cote&&c.t==='2 à 1')f=portrait?36:32;
-      g.fillStyle='#fbf3df';g.font=`${f}px ${F}`;if(mu&&portrait)dy-=16;g.fillText(S.cote&&c.t==='2 à 1'?dz:c.t,dx,dy);if(mu){g.fillStyle='#ffd98a';g.font=`${portrait?26:f*.9}px ${F}`;g.fillText(dz,portrait?0:lw*.38,portrait?dy+33:dy)}g.restore()});
+      // chaque case porte son multiplicateur, en or : ×35 sur un numéro, ×2 sur une douzaine ou une ligne, ×1 sur rouge, noir, pair...
+      const col2=c.t==='2 à 1',douz=c.out&&c.w>200,zero=c.t==='0',M=S.cote?fois((!c.out?35:douz||col2?2:1)*S.cote):'';
+      let dx=0,dy=2,f=!c.out?zero?48:TV?44:38:douz?34:M?25:27,mx=0,my=0,mf=24;
+      if(portrait){f=c.out?27:46;if(!c.out){dx=zero?0:-lw*.15;mx=zero?lw*.16:lw*.29;my=3;mf=27}else{dy=M?-15:2;my=20;mf=27}}
+      else if(zero){dy=M?-22:-14;my=22;mf=28}else if(!c.out){dy=TV?M?-38:-30:M?-19:-16;my=TV?-3:9;mf=TV?27:20;if(!TV)f=M?32:36}
+      else if(douz){mx=lw*.38;my=2;mf=31}else if(M){dx=-lw*.12;mx=lw*.36;my=2;mf=26}
+      if(col2&&M){dx=portrait?lw*.12:0;dy=portrait?2:-12;f=portrait?36:32}
+      if(lo){const a=Math.min(M&&!portrait?46:54,lw*.46),b=Math.min(24,lh*.4);g.save();g.translate(dx,portrait?dy:0);g.fillStyle=HEX[c.k];g.beginPath();g.moveTo(-a,0);g.lineTo(0,-b);g.lineTo(a,0);g.lineTo(0,b);g.closePath();g.fill();g.strokeStyle='#e7cf95';g.lineWidth=1.5;g.stroke();g.restore();f=portrait?25:M?20:22}
+      g.fillStyle=col2&&M?'#ffd98a':'#fbf3df';g.font=`${f}px ${F}`;g.fillText(col2&&M?M:c.t,dx,dy);if(M&&!col2){g.fillStyle='#ffd98a';g.font=`${mf}px ${F}`;g.fillText(M,mx,my)}g.restore()});
     g.strokeStyle='#d8b26a';g.lineWidth=1.2;g.strokeRect(-9,-9,MW+18,MH+18);
   });matT.dispose();matT.needsUpdate=true;const w=(MW+40)/100,h=(MH+40)/100,L=X1-X0;matM.scale.set(w,h,1);if(TV)tableM[1].uniforms.rl.value.set(w/L,h/ZT/2,(-w/2-X0)/L,.5-h/ZT/4)}
 const wx=x=>(x-MW/2)/100, wz=y=>(y-MH/2)/100;
@@ -710,7 +713,7 @@ function undo(pid){for(let i=S.bets.length-1;i>=0;i--)if(S.bets[i].pid===pid){S.
 function sure(b,fn){let ok=false;b.onclick=()=>{if(!ok){ok=true;b.textContent='Toucher encore pour confirmer';b.classList.add('on');return}fn()}}
 function openBank(){
   if(spinning)return;const p=CLIENT?null:player(S.active),regle=(k,v)=>{S[k]=v;if(CLIENT)act2('cmd',{a:'set',cle:k,v});else{if(k==='vm')musique();save()}};
-  modal(`<h2>Réglages</h2><label class="vol">Musique<input id="vm" type="range" min="0" max="100" step="5"></label><label class="vol">Effets<input id="ve" type="range" min="0" max="100" step="5"></label><p>Maximum de gorgées par joueur et par tour</p><div class="row" id="mx"></div><p>Multiplicateurs de la roulette (×1 à ×35, ou la moitié)</p><div class="row" id="bo"></div><p>Jeton verre cul sec (1 par tour)</p><div class="row" id="vr"></div>${p?'<p id="st"></p><div class="row"><button id="clr">Reprendre ses mises</button><button id="del">Retirer ce joueur</button></div>':''}${CLIENT?'':'<button id="reset">Nouvelle soirée (tout effacer)</button>'}<button id="no">Fermer</button><p class="ver">Version ${VERSION}</p>`);
+  modal(`<h2>Réglages</h2><label class="vol">Musique<input id="vm" type="range" min="0" max="100" step="5"></label><label class="vol">Effets<input id="ve" type="range" min="0" max="100" step="5"></label><p>Maximum de gorgées par joueur et par tour</p><div class="row" id="mx"></div><p>Multiplicateurs : ceux de la vraie roulette (×1 à ×35), la moitié, ou aucun</p><div class="row" id="bo"></div><p>Jeton verre cul sec (1 par tour)</p><div class="row" id="vr"></div>${p?'<p id="st"></p><div class="row"><button id="clr">Reprendre ses mises</button><button id="del">Retirer ce joueur</button></div>':''}${CLIENT?'':'<button id="reset">Nouvelle soirée (tout effacer)</button>'}<button id="no">Fermer</button><p class="ver">Version ${VERSION}</p>`);
   for(const k of['vm','ve']){const e=$('#'+k);e.value=S[k];e.oninput=()=>{S[k]=+e.value;if(!CLIENT)regle(k,S[k])};e.onchange=()=>{regle(k,+e.value);if(k==='ve'&&!CLIENT)sChip()}}
   const opt=(id,k,l)=>l.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=S[k]===v?'on':'';b.onclick=()=>{regle(k,v);render();openBank()};$(id).appendChild(b)});
   opt('#mx','max',[[1,'1'],[2,'2'],[3,'3'],[5,'5']]);opt('#bo','cote',[[0,'Sans'],[.5,'Moitié'],[1,'Vrais']]);opt('#vr','verre',[[true,'Avec'],[false,'Sans']]);
@@ -887,7 +890,7 @@ function apply(){
   const o=net.pending;if(!o||net.busy)return;
   S.players=o.p.map(a=>({id:+a[0],name:String(a[1]).slice(0,14),chips:+a[2],bought:+a[3],color:/^#[0-9a-f]{6}$/i.test(a[4])?a[4]:'#888888',cid:a[5],away:!!a[6]}));
   S.bets=o.b.filter(b=>VALID.has(b[1])).map(b=>{const q=VALID.get(b[1]);return{pid:+b[0],id:q.id,nums:q.nums,pay:q.pay,amt:+b[2],v:b[3]?1:0}});
-  S.hist=o.h.filter(n=>Number.isInteger(n)&&n>=0&&n<37);S.max=+o.max||5;S.cote=[0,.5,1].includes(o.ct)?o.ct:.5;S.verre=o.vr!==0;if($('#modal').hidden){S.vm=+o.vm||0;S.ve=o.ve>=0?+o.ve:80}S.round=+o.r||0;
+  S.hist=o.h.filter(n=>Number.isInteger(n)&&n>=0&&n<37);S.max=+o.max||5;S.cote=[0,.5,1].includes(o.ct)?o.ct:1;S.verre=o.vr!==0;if($('#modal').hidden){S.vm=+o.vm||0;S.ve=o.ve>=0?+o.ve:80}S.round=+o.r||0;
   const nb=l=>(Array.isArray(l)?l:[]).filter(Array.isArray).map(a=>[0,1,2,3,4].map(i=>+a[i]||0));S.tours=(Array.isArray(o.g)?o.g:[]).filter(t=>Array.isArray(t)&&t[1]>=0&&t[1]<37).slice(0,8).map(t=>({k:+t[0]||0,n:Math.floor(t[1]),l:nb(t[2])}));S.tot={};nb(o.tt).forEach(a=>S.tot[a[0]]=a.slice(1));
   const m=S.players.find(p=>p.cid===me.cid);S.active=m?m.id:0;
   if(m)net.joined=true;else if(net.joined){net.joined=false;me.name='';askName()}

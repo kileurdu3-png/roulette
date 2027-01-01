@@ -30,7 +30,7 @@ Projet en français. Les deux personnes qui y travaillent ne codent pas : répon
 
 ## À savoir
 - Pas de maître de la soirée : le croupier est un robot. 20 secondes pour miser (10 dès que tous ont misé), la roue part, le résultat reste 15 secondes, puis le tour suivant s'ouvre tout seul. Aucun joueur ne peut lancer, couper ou mettre en pause ; les réglages sont ouverts à tous.
-- Mises : des gorgées (5 au plus par tour) ou un verre cul sec (1 par tour). Gagné, on donne la mise multipliée par le vrai rapport de la roulette (1 couleur, pair, moitié ; 2 douzaine, colonne ; 5 sixain ; 8 carré ; 11 transversale ; 17 cheval ; 35 numéro seul), divisé par deux par défaut (réglage Sans, Moitié, Vrais), arrondi au-dessus, 5 verres au plus. Perdu, on boit sa mise, sans multiplicateur. Les deux se coupent dans les réglages.
+- Mises : des gorgées (5 au plus par tour) ou un verre cul sec (1 par tour). Gagné, on donne la mise multipliée par le vrai rapport de la roulette (1 couleur, pair, moitié ; 2 douzaine, colonne ; 5 sixain ; 8 carré ; 11 transversale ; 17 cheval ; 35 numéro seul), en entier par défaut (réglage Sans, Moitié, Vrais ; la moitié s'arrondit au-dessus), 5 verres au plus. Perdu, on boit sa mise, sans multiplicateur. Les deux se coupent dans les réglages. Chaque case du tapis porte son multiplicateur (`drawMat()`).
 - Résultat : chacun voit pourquoi il donne (mises gagnées et calcul) et pourquoi il boit (mises perdues), sur la télé, le téléphone et le bouton Gorgées (`pourquoi()`).
 - Version au format aaaammjj.hhmm, en bas à gauche de la télé et en bas des réglages : date de la fabrication.
 - On entre dans la partie seulement en scannant le QR code : pas d'ajout de joueur à la main.
